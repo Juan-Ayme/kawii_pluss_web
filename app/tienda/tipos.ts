@@ -5,6 +5,9 @@ export type Variante = {
   sku: string | null;
   nombre: string | null;
   precio: number;
+  /** Precio por mayor (c/u) y desde cuántas unidades del mismo SKU (sumando sus colores). Vienen juntos o ninguno. */
+  precio_mayor?: number | null;
+  mayor_desde?: number | null;
   fotos: Foto[];
   colores: string[];
 };
@@ -18,6 +21,17 @@ export type Producto = {
   precio_max: number;
   foto: Foto;
   variantes: Variante[];
+};
+
+/** Máximo de unidades por línea del carrito. */
+export const MAX_UNIDADES = 99;
+
+export const mayorDe = (v: Variante) =>
+  v.precio_mayor && v.mayor_desde ? { precio: v.precio_mayor, desde: v.mayor_desde } : null;
+
+export const precioUnidad = (v: Variante, unidades: number) => {
+  const m = mayorDe(v);
+  return m && unidades >= m.desde ? m.precio : v.precio;
 };
 
 export const soles = (n: number) => `S/ ${n.toFixed(2)}`;

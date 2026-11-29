@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { BotonAgregar } from "./BotonAgregar";
 import { useTienda } from "./Carrito";
-import { soles, type Producto } from "./tipos";
+import { claveDe, eligeColor } from "./colores";
+import { Precio } from "./Precio";
+import type { Producto } from "./tipos";
 
 // Sin tildes ni mayúsculas, para que "muneca" encuentre "Muñeca".
 const plano = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -93,7 +96,6 @@ export function Grilla() {
 }
 
 function Ficha({ p }: { p: Producto }) {
-  const { agregar } = useTienda();
   const colores = [...new Set(p.variantes.flatMap((v) => v.colores))];
   return (
     <article className="producto group">
@@ -111,17 +113,15 @@ function Ficha({ p }: { p: Producto }) {
           ))}
         </div>
       )}
-      <p className="font-display mt-2 text-xl font-bold text-k-orange tabular-nums sm:text-2xl">
-        {p.precio_min === p.precio_max ? soles(p.precio_min) : `Desde ${soles(p.precio_min)}`}
-      </p>
-      {p.variantes.length > 1 ? (
+      <Precio variantes={p.variantes} />
+      {p.variantes.length > 1 || eligeColor(p.variantes[0]) ? (
         <Link href={`/tienda/${p.id}`} className="btn btn-ghost mt-3 w-full justify-center !px-3 !py-2 text-sm">
-          Ver opciones
+          {p.variantes.length > 1 ? "Ver opciones" : "Elegir color"}
         </Link>
       ) : (
-        <button type="button" onClick={() => agregar(p.variantes[0].id)} className="btn btn-orange mt-3 w-full justify-center !px-3 !py-2 text-sm" aria-label={`Agregar ${p.nombre}`}>
+        <BotonAgregar clave={claveDe(p.variantes[0].id, null)} producto={p.nombre} contenedor="article" className="btn btn-orange mt-3 w-full justify-center !px-3 !py-2 text-sm">
           Agregar
-        </button>
+        </BotonAgregar>
       )}
     </article>
   );
