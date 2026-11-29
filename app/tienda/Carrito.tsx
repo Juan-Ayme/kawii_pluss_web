@@ -65,7 +65,7 @@ const opcionesDe = (v: Variante) => [CUALQUIERA, ...(eligeColor(v) ? v.colores :
 /** Unidades del SKU en el carrito, sumando sus colores: con ellas se decide el precio por mayor. */
 const sumarSku = (c: Cantidades, v: Variante) => opcionesDe(v).reduce((s, o) => s + (c[claveDe(v.id, o)] ?? 0), 0);
 
-type Ctx = { productos: Producto[]; unidades: number; unidadesDe: (v: Variante) => number; agregar: (clave: string, nombre: string, cantidad?: number) => void; abrir: () => void };
+type Ctx = { productos: Producto[]; unidades: number; unidadesDe: (v: Variante) => number; agregar: (clave: string, nombre: string, cantidad?: number) => void; fijar: (clave: string, n: number) => void; abrir: () => void };
 const Contexto = createContext<Ctx | null>(null);
 
 export function useTienda() {
@@ -126,7 +126,7 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
   };
 
   return (
-    <Contexto.Provider value={{ productos, unidades, unidadesDe: (v) => sumarSku(cantidades, v), agregar, abrir }}>
+    <Contexto.Provider value={{ productos, unidades, unidadesDe: (v) => sumarSku(cantidades, v), agregar, fijar, abrir }}>
       {children}
       <p className="sr-only" aria-live="polite">{aviso}</p>
       <dialog

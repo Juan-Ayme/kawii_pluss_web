@@ -1,11 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BotonAgregar } from "./BotonAgregar";
 import { useTienda } from "./Carrito";
-import { claveDe, eligeColor } from "./colores";
-import { Precio } from "./Precio";
+import { Ficha } from "./Ficha";
 import type { Producto } from "./tipos";
 
 // Sin tildes ni mayúsculas, para que "muneca" encuentre "Muñeca".
@@ -92,37 +89,5 @@ export function Grilla() {
         </ul>
       )}
     </>
-  );
-}
-
-function Ficha({ p }: { p: Producto }) {
-  const colores = [...new Set(p.variantes.flatMap((v) => v.colores))];
-  return (
-    <article className="producto group">
-      <Link href={`/tienda/${p.id}`} className="block flex-1">
-        <div className="producto-foto">
-          {/* eslint-disable-next-line @next/next/no-img-element -- directo de Cloudinary, sin gastar el optimizador de Vercel */}
-          <img src={p.foto.thumb} alt="" width={400} height={400} loading="lazy" />
-        </div>
-        <h2 className="mt-3 line-clamp-3 text-sm font-semibold leading-snug sm:text-base">{p.nombre}</h2>
-      </Link>
-      {colores.length > 0 && (
-        <div className="mt-2 flex gap-1" aria-hidden="true">
-          {colores.slice(0, 6).map((c) => (
-            <span key={c} className="h-4 w-4 rounded-full border border-k-ink/15" style={{ background: c }} />
-          ))}
-        </div>
-      )}
-      <Precio variantes={p.variantes} />
-      {p.variantes.length > 1 || eligeColor(p.variantes[0]) ? (
-        <Link href={`/tienda/${p.id}`} className="btn btn-ghost mt-3 w-full justify-center !px-3 !py-2 text-sm">
-          {p.variantes.length > 1 ? "Ver opciones" : "Elegir color"}
-        </Link>
-      ) : (
-        <BotonAgregar clave={claveDe(p.variantes[0].id, null)} producto={p.nombre} contenedor="article" className="btn btn-orange mt-3 w-full justify-center !px-3 !py-2 text-sm">
-          Agregar
-        </BotonAgregar>
-      )}
-    </article>
   );
 }

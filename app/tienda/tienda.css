@@ -274,3 +274,111 @@ button.bloque:focus-visible {
   font-size: 1.15rem;
   font-variant-numeric: tabular-nums;
 }
+.producto-nombre {
+  display: -webkit-box;
+  overflow: hidden;
+  min-height: 2.75em;
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.375;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.producto-colores {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  background: white;
+  padding: 0.25rem 0.35rem;
+}
+.producto-colores i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgb(5 5 5 / 0.2);
+}
+.producto-colores b {
+  font-size: 0.7rem;
+}
+/* Un solo botón para todos los productos */
+.agregar {
+  display: flex;
+  gap: 0.6rem;
+  width: 100%;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.75rem;
+  border-radius: 999px;
+  background: var(--k-orange);
+  color: white;
+  font-weight: 700;
+  transition: background 0.2s;
+}
+button.agregar:hover {
+  background: #e64c00;
+}
+button.agregar:active {
+  transform: scale(0.98);
+}
+.agregar:focus-visible,
+.agregar-pasos button:focus-visible {
+  outline: 3px solid var(--k-green);
+  outline-offset: 2px;
+}
+.agregar-lleva {
+  min-width: 28px;
+  border-radius: 999px;
+  background: white;
+  padding: 0 0.4rem;
+  color: var(--k-orange);
+  font-size: 0.85rem;
+  line-height: 28px;
+  text-align: center;
+}
+.agregar-pasos {
+  justify-content: space-between;
+  padding: 3px;
+}
+.agregar-pasos button {
+  display: grid;
+  width: 48px;
+  height: 40px;
+  place-items: center;
+  border-radius: 999px;
+  background: white;
+  color: var(--k-orange);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.agregar-pasos button:disabled {
+  opacity: 0.5;
+}
+.agregar-pasos output {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+/* Elección rápida: en celular sube desde abajo */
+@media (max-width: 640px) {
+  .catalog-dialog.hoja {
+    width: 100%;
+    max-width: none;
+    max-height: 88dvh;
+    margin: auto 0 0;
+    border-radius: 28px 28px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .catalog-dialog.hoja[open] {
+    animation: hoja 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes hoja {
+  from {
+    transform: translateY(40%);
+  }
+}

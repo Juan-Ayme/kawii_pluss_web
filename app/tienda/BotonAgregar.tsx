@@ -8,8 +8,8 @@ type Props = {
   /** Clave del carrito: SKU y color (ver claveDe). */
   clave: string;
   producto: string;
-  /** Elemento que contiene la foto que vuela al carrito. */
-  contenedor: string;
+  /** La foto que vuela al carrito. */
+  foto: () => HTMLImageElement | null | undefined;
   className: string;
   cantidad?: number;
   /** Se llama después de agregar. */
@@ -21,7 +21,7 @@ type Props = {
   children: React.ReactNode;
 };
 
-export function BotonAgregar({ clave, producto, contenedor, className, cantidad = 1, antes, despues, etiqueta, children }: Props) {
+export function BotonAgregar({ clave, producto, foto, className, cantidad = 1, antes, despues, etiqueta, children }: Props) {
   const { agregar } = useTienda();
   const [listo, setListo] = useState(false);
   const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -32,11 +32,11 @@ export function BotonAgregar({ clave, producto, contenedor, className, cantidad 
       type="button"
       className={className}
       aria-label={`${etiqueta ?? "Agregar"}: ${producto}`}
-      onClick={(e) => {
+      onClick={() => {
         if (antes && !antes()) return;
         agregar(clave, producto, cantidad);
-        despues?.();
-        volarAlCarrito(e.currentTarget.closest(contenedor)?.querySelector<HTMLImageElement>(".producto-foto img"));
+        despues?.(); // primero se cierra la ventana (si la hay): la foto volaría por detrás
+        volarAlCarrito(foto());
         setListo(true);
         clearTimeout(espera.current);
         espera.current = setTimeout(() => setListo(false), 1400);
