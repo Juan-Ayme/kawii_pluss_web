@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CATEGORIES, SITE } from "./site";
 import { Logo, LogoIcon } from "./components/Logo";
 import { CatalogButton, CatalogProvider } from "./components/Catalog";
@@ -42,6 +43,7 @@ export default function Home() {
             <Logo tagline={false} className="h-9 w-auto sm:h-10" />
           </a>
           <nav className="hidden items-center gap-8 md:flex" aria-label="Principal">
+            <Link className="nav-link" href="/tienda">Tienda</Link>
             <a className="nav-link" href="#categorias">Categorías</a>
             <a className="nav-link" href="#nosotros">Nosotros</a>
             <a className="nav-link" href="#sorpresa">Sorpresa</a>
@@ -72,9 +74,9 @@ export default function Home() {
                     <path d="M7 17 17 7M8 7h9v9" />
                   </svg>
                 </CatalogButton>
-                <a href="#categorias" className="btn btn-ghost justify-center text-lg md:!px-8 md:!py-4 md:text-xl">
-                  Ver categorías
-                </a>
+                <Link href="/tienda" className="btn btn-ghost justify-center text-lg md:!px-8 md:!py-4 md:text-xl">
+                  Ver tienda
+                </Link>
               </div>
             </div>
           </div>

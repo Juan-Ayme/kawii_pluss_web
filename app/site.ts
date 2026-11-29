@@ -3,8 +3,7 @@ export const SITE = {
   name: "Kawii Pluss",
   slogan: "De todo, para todos",
   // Número de WhatsApp en formato internacional sin "+" ni espacios (ej: 51987654321).
-  // Mientras esté vacío, el formulario de catálogo abre WhatsApp sin destinatario.
-  whatsapp: "",
+  whatsapp: "51924149207",
   social: [
     {
       id: "tiktok",
