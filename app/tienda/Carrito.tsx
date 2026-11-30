@@ -68,6 +68,25 @@ type Cliente = { nombre: string; telefono: string; dni: string; sinDni: boolean;
 const CLAVE_CLIENTE = "kawii-cliente";
 const CLIENTE_VACIO: Cliente = { nombre: "", telefono: "", dni: "", sinDni: false, acepta: false };
 
+type Campo = "nombre" | "dni" | "telefono" | "acepta";
+const AVISOS: Record<Campo, string> = {
+  nombre: "Escribe tu nombre para saber a quién atendemos.",
+  dni: "Escribe los 8 números de tu DNI.",
+  telefono: "Escribe tu celular de 9 dígitos, por ejemplo 987 654 321.",
+  acepta: "Para enviar tu pedido, marca esta casilla.",
+};
+
+/** Aviso bajo un campo que falta, con el estilo de la tienda. */
+function Falta({ campo, texto }: { campo: Campo; texto?: string }) {
+  if (!texto) return null;
+  return (
+    <span id={`falta-${campo}`} role="alert" className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-red-700">
+      <span aria-hidden="true" className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-red-600 text-xs font-bold text-white">!</span>
+      {texto}
+    </span>
+  );
+}
+
 function leerCliente(): Cliente {
   try {
     const g: unknown = JSON.parse(localStorage.getItem(CLAVE_CLIENTE) ?? "{}");
@@ -153,6 +172,19 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
   };
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
+  // Avisos propios en vez del globo del navegador ("Marque esta casilla…").
+  const [faltan, setFaltan] = useState<Partial<Record<Campo, string>>>({});
+  const quitar = (c: Campo) => setFaltan((f) => (c in f ? { ...f, [c]: undefined } : f));
+  const invalido = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault(); // sin globo del navegador
+    const campo = e.target as HTMLInputElement;
+    const nombre = campo.name as Campo;
+    if (!(nombre in AVISOS)) return;
+    setFaltan((f) => ({ ...f, [nombre]: AVISOS[nombre] }));
+    if (e.currentTarget.querySelector(":invalid") === campo) campo.focus();
+  };
+  const ayuda = (c: Campo) =>
+    faltan[c] ? { "aria-invalid": true, "aria-describedby": `falta-${c}` } : {};
 
   const mensaje = (numero: string | null, ls: { n: number; nombre: string; sku: string | null; color: string | null; precio: number }[], tot: number) =>
     [
@@ -269,39 +301,48 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
               {ahorro > 0.004 && (
                 <p className="mt-1 text-right text-sm font-semibold text-k-green">Ahorras {soles(ahorro)}</p>
               )}
-              <form onSubmit={pedir} className="mt-6 space-y-3 rounded-3xl bg-k-cream/60 p-4 sm:p-5">
+              <form onSubmit={pedir} onInvalidCapture={invalido} className="mt-6 space-y-3 rounded-3xl bg-k-cream/60 p-4 sm:p-5">
                 <h3 className="font-display text-xl font-bold">Tus datos</h3>
                 {cliente.sinDni ? (
                   <label className="block text-sm font-semibold">
                     Nombre
-                    <input required minLength={2} maxLength={80} autoComplete="given-name" className="campo" value={cliente.nombre}
-                      onChange={(e) => setCliente({ ...cliente, nombre: e.target.value })} />
+                    <input name="nombre" required minLength={2} maxLength={80} autoComplete="given-name" className="campo" value={cliente.nombre}
+                      {...ayuda("nombre")}
+                      onChange={(e) => { setCliente({ ...cliente, nombre: e.target.value }); quitar("nombre"); }} />
+                    <Falta campo="nombre" texto={faltan.nombre} />
                   </label>
                 ) : (
                   <label className="block text-sm font-semibold">
                     DNI <span className="font-normal text-k-ink/60">· con tu DNI sumas y ves tus puntos</span>
-                    <input required inputMode="numeric" pattern="\d{8}" minLength={8} maxLength={8} autoComplete="off" className="campo"
-                      value={cliente.dni} onChange={(e) => setCliente({ ...cliente, dni: e.target.value.replace(/\D/g, "") })} />
+                    <input name="dni" required inputMode="numeric" pattern="\d{8}" minLength={8} maxLength={8} autoComplete="off" className="campo"
+                      {...ayuda("dni")}
+                      value={cliente.dni} onChange={(e) => { setCliente({ ...cliente, dni: e.target.value.replace(/\D/g, "") }); quitar("dni"); }} />
+                    <Falta campo="dni" texto={faltan.dni} />
                   </label>
                 )}
                 <button type="button" className="text-sm font-semibold text-k-orange underline"
-                  onClick={() => setCliente({ ...cliente, sinDni: !cliente.sinDni })}>
+                  onClick={() => { setCliente({ ...cliente, sinDni: !cliente.sinDni }); quitar("dni"); quitar("nombre"); }}>
                   {cliente.sinDni ? "Prefiero poner mi DNI" : "No tengo DNI o prefiero no darlo"}
                 </button>
                 <label className="block text-sm font-semibold">
                   Celular (WhatsApp)
-                  <input required inputMode="tel" autoComplete="tel-national" pattern="\+?[0-9 ]{9,15}" maxLength={16}
-                    placeholder="9xx xxx xxx" className="campo" value={cliente.telefono}
-                    onChange={(e) => setCliente({ ...cliente, telefono: e.target.value })} />
+                  <input name="telefono" required inputMode="tel" autoComplete="tel-national" pattern="\+?[0-9 ]{9,15}" maxLength={16}
+                    placeholder="9xx xxx xxx" className="campo" value={cliente.telefono} {...ayuda("telefono")}
+                    onChange={(e) => { setCliente({ ...cliente, telefono: e.target.value }); quitar("telefono"); }} />
+                  <Falta campo="telefono" texto={faltan.telefono} />
                 </label>
-                <label className="flex items-start gap-2 text-sm">
-                  <input type="checkbox" required className="mt-1 h-4 w-4 accent-k-orange" checked={cliente.acepta}
-                    onChange={(e) => setCliente({ ...cliente, acepta: e.target.checked })} />
-                  <span>
-                    Acepto que Kawii Pluss use estos datos para atender mi pedido, según la{" "}
-                    <Link href="/privacidad" target="_blank" className="font-semibold text-k-orange underline">política de privacidad</Link>.
-                  </span>
-                </label>
+                <div>
+                  <label className={`flex items-start gap-2 rounded-2xl text-sm transition-colors ${faltan.acepta ? "-m-2 bg-red-50 p-2 ring-2 ring-red-300" : ""}`}>
+                    <input name="acepta" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-k-orange" checked={cliente.acepta}
+                      {...ayuda("acepta")}
+                      onChange={(e) => { setCliente({ ...cliente, acepta: e.target.checked }); quitar("acepta"); }} />
+                    <span>
+                      Acepto que Kawii Pluss use estos datos para atender mi pedido, según la{" "}
+                      <Link href="/privacidad" target="_blank" className="font-semibold text-k-orange underline">política de privacidad</Link>.
+                    </span>
+                  </label>
+                  <Falta campo="acepta" texto={faltan.acepta} />
+                </div>
                 {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
                 <button type="submit" disabled={enviando} className="btn btn-orange w-full justify-center text-lg disabled:opacity-60">
                   <SocialIcons.whatsapp className="h-6 w-6" />
