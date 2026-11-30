@@ -257,11 +257,11 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
       <p className="sr-only" aria-live="polite">{aviso}</p>
       <dialog
         ref={dialogo}
-        className="catalog-dialog"
+        className="catalog-dialog carrito"
         aria-labelledby="carrito-titulo"
         onClick={(e) => e.target === e.currentTarget && cerrar()}
       >
-        <div className="p-6 sm:p-8">
+        <div className="p-5 sm:p-8">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 id="carrito-titulo" className="font-display text-3xl font-bold text-k-orange">
@@ -282,18 +282,19 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
           {lineas.length === 0 ? (
             <p className="py-10 text-center text-k-ink/70">Todavía no agregaste productos.</p>
           ) : (
-            <>
-              <ul className="mt-4 divide-y divide-k-ink/10">
+            <div className="carrito-cuerpo">
+             <section aria-label="Productos">
+              <ul className="mt-2 divide-y divide-k-ink/10">
                 {lineas.map((l) => (
-                  <li key={l.id} className="relative flex gap-3 py-4">
+                  <li key={l.id} className="relative flex gap-3 py-5 sm:gap-4">
                     {/* eslint-disable-next-line @next/next/no-img-element -- directo de Cloudinary, sin gastar el optimizador de Vercel */}
-                    <img src={l.thumb} alt="" width={72} height={72} className="h-18 w-18 shrink-0 rounded-2xl bg-k-cream object-contain p-1" />
-                    <button type="button" className="quitar absolute right-0 top-3" onClick={() => quitarProducto(l.id, l.nombre)}
+                    <img src={l.thumb} alt="" width={96} height={96} className="h-16 w-16 shrink-0 rounded-2xl bg-k-cream object-contain p-1.5 sm:h-24 sm:w-24" />
+                    <button type="button" className="quitar absolute right-0 top-4" onClick={() => quitarProducto(l.id, l.nombre)}
                       aria-label={`Quitar ${l.nombre}${l.color ? `, color ${l.color.nombre}` : ""} del pedido`} title="Quitar del pedido">
                       <Papelera />
                     </button>
-                    <div className="min-w-0 flex-1 pr-10">
-                      <p className="text-sm font-semibold leading-snug">{l.nombre}</p>
+                    <div className="min-w-0 flex-1 pr-11">
+                      <p className="font-semibold leading-snug sm:text-[1.05rem]">{l.nombre}</p>
                       {l.color && (
                         <p className="mt-1 flex items-center gap-1.5 text-sm text-k-ink/70">
                           {l.color.hex && (
@@ -321,7 +322,7 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                           <span className="w-8 text-center font-bold tabular-nums">{l.n}</span>
                           <button type="button" onClick={() => fijar(l.id, l.n + 1)} aria-label={`Una unidad más de ${l.nombre}`}>+</button>
                         </div>
-                        <span className="font-bold tabular-nums">{soles(l.n * l.precio)}</span>
+                        <span className="whitespace-nowrap font-bold tabular-nums sm:text-lg">{soles(l.n * l.precio)}</span>
                       </div>
                     </div>
                   </li>
@@ -342,14 +343,16 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                   </button>
                 )}
               </div>
-              <div className="flex items-baseline justify-between border-t-2 border-k-ink/10 pt-4">
-                <span className="font-semibold">Total</span>
-                <span className="font-display text-3xl font-bold text-k-orange tabular-nums">{soles(total)}</span>
+             </section>
+             <aside className="carrito-resumen" aria-label="Total y tus datos">
+              <div className="flex items-baseline justify-between">
+                <span className="text-lg font-semibold">Total</span>
+                <span className="font-display text-4xl font-bold text-k-orange tabular-nums">{soles(total)}</span>
               </div>
               {ahorro > 0.004 && (
                 <p className="mt-1 text-right text-sm font-semibold text-k-green">Ahorras {soles(ahorro)}</p>
               )}
-              <form onSubmit={pedir} onInvalidCapture={invalido} className="mt-6 space-y-3 rounded-3xl bg-k-cream/60 p-4 sm:p-5">
+              <form onSubmit={pedir} onInvalidCapture={invalido} className="mt-5 space-y-4 rounded-3xl bg-k-cream/60 p-5">
                 <h3 className="font-display text-xl font-bold">Tus datos</h3>
                 {cliente.sinDni ? (
                   <label className="block text-sm font-semibold">
@@ -400,7 +403,8 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
               <p className="mt-4 text-center text-xs text-k-ink/60">
                 Confirmamos disponibilidad, pago y entrega por WhatsApp.
               </p>
-            </>
+             </aside>
+            </div>
           )}
         </div>
       </dialog>
