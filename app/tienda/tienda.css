@@ -62,22 +62,62 @@
   background: var(--k-cream);
   font-weight: 700;
 }
-/* Quitar un producto del carrito */
-.quitar {
+/* Carrito: cantidad en una sola pieza, quitar un producto y vaciar el pedido */
+.contador {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--k-cream);
+  padding: 2px;
+}
+.contador button {
   display: grid;
-  width: 36px;
-  height: 36px;
-  margin-left: 0.5rem;
+  width: 34px;
+  height: 34px;
   place-items: center;
   border-radius: 50%;
-  color: color-mix(in srgb, var(--k-ink) 55%, transparent);
+  font-size: 1.15rem;
+  font-weight: 700;
+  transition: background-color 0.15s;
+}
+.contador button:hover:not(:disabled) {
+  background: #fff;
+}
+.contador button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.quitar {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fef2f2;
+  color: #dc2626;
   transition: background-color 0.15s, color 0.15s;
 }
 .quitar:hover {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: #dc2626;
+  color: #fff;
 }
-.quitar:focus-visible {
+.vaciar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem 0.35rem 0.6rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #dc2626;
+  transition: background-color 0.15s;
+}
+.vaciar:hover {
+  background: #fef2f2;
+}
+.contador button:focus-visible,
+.quitar:focus-visible,
+.vaciar:focus-visible {
   outline: 3px solid var(--k-orange);
   outline-offset: 2px;
 }

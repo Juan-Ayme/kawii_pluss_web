@@ -76,6 +76,14 @@ const AVISOS: Record<Campo, string> = {
   acepta: "Para enviar tu pedido, marca esta casilla.",
 };
 
+function Papelera() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+    </svg>
+  );
+}
+
 /** Aviso bajo un campo que falta, con el estilo de la tienda. */
 function Falta({ campo, texto }: { campo: Campo; texto?: string }) {
   if (!texto) return null;
@@ -254,11 +262,19 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
         onClick={(e) => e.target === e.currentTarget && cerrar()}
       >
         <div className="p-6 sm:p-8">
-          <div className="flex items-center justify-between">
-            <h2 id="carrito-titulo" className="font-display text-3xl font-bold text-k-orange">
-              Tu pedido
-            </h2>
-            <button type="button" onClick={cerrar} aria-label="Cerrar" className="grid h-10 w-10 place-items-center rounded-full bg-k-cream text-xl font-bold text-k-orange">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 id="carrito-titulo" className="font-display text-3xl font-bold text-k-orange">
+                Tu pedido
+              </h2>
+              {lineas.length > 0 && (
+                <p className="mt-1 text-sm text-k-ink/60">
+                  {lineas.length} {lineas.length === 1 ? "producto" : "productos"} · {unidades}{" "}
+                  {unidades === 1 ? "unidad" : "unidades"}
+                </p>
+              )}
+            </div>
+            <button type="button" onClick={cerrar} aria-label="Cerrar" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-k-cream text-xl font-bold text-k-orange">
               ×
             </button>
           </div>
@@ -269,10 +285,14 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
             <>
               <ul className="mt-4 divide-y divide-k-ink/10">
                 {lineas.map((l) => (
-                  <li key={l.id} className="flex gap-4 py-4">
+                  <li key={l.id} className="relative flex gap-3 py-4">
                     {/* eslint-disable-next-line @next/next/no-img-element -- directo de Cloudinary, sin gastar el optimizador de Vercel */}
                     <img src={l.thumb} alt="" width={72} height={72} className="h-18 w-18 shrink-0 rounded-2xl bg-k-cream object-contain p-1" />
-                    <div className="min-w-0 flex-1">
+                    <button type="button" className="quitar absolute right-0 top-3" onClick={() => quitarProducto(l.id, l.nombre)}
+                      aria-label={`Quitar ${l.nombre}${l.color ? `, color ${l.color.nombre}` : ""} del pedido`} title="Quitar del pedido">
+                      <Papelera />
+                    </button>
+                    <div className="min-w-0 flex-1 pr-10">
                       <p className="text-sm font-semibold leading-snug">{l.nombre}</p>
                       {l.color && (
                         <p className="mt-1 flex items-center gap-1.5 text-sm text-k-ink/70">
@@ -293,17 +313,13 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                           +{l.faltan} y pagas {soles(l.mayor)} c/u
                         </p>
                       )}
-                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-1">
-                          <button type="button" className="paso" onClick={() => fijar(l.id, l.n - 1)} aria-label={`Quitar una unidad de ${l.nombre}${l.color ? `, color ${l.color.nombre}` : ""}`}>−</button>
+                      <div className="mt-3 flex items-center justify-between gap-2">
+                        <div className="contador" role="group" aria-label={`Cantidad de ${l.nombre}`}>
+                          {/* En 1 no baja: para sacar el producto está la papelera (una sola forma de quitar). */}
+                          <button type="button" disabled={l.n <= 1} onClick={() => fijar(l.id, l.n - 1)}
+                            aria-label={`Una unidad menos de ${l.nombre}`}>−</button>
                           <span className="w-8 text-center font-bold tabular-nums">{l.n}</span>
-                          <button type="button" className="paso" onClick={() => fijar(l.id, l.n + 1)} aria-label={`Agregar una unidad de ${l.nombre}${l.color ? `, color ${l.color.nombre}` : ""}`}>+</button>
-                          <button type="button" className="quitar" onClick={() => quitarProducto(l.id, l.nombre)}
-                            aria-label={`Quitar ${l.nombre}${l.color ? `, color ${l.color.nombre}` : ""} del pedido`} title="Quitar del pedido">
-                            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
-                            </svg>
-                          </button>
+                          <button type="button" onClick={() => fijar(l.id, l.n + 1)} aria-label={`Una unidad más de ${l.nombre}`}>+</button>
                         </div>
                         <span className="font-bold tabular-nums">{soles(l.n * l.precio)}</span>
                       </div>
@@ -311,16 +327,18 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                   </li>
                 ))}
               </ul>
-              <div className="flex justify-end pb-3">
+              <div className="flex min-h-11 items-center justify-between gap-3 border-t border-k-ink/10 py-2">
                 {vaciando ? (
-                  <p className="flex items-center gap-3 text-sm font-semibold">
-                    ¿Quitar todos los productos?
-                    <button type="button" className="rounded-full bg-red-600 px-3 py-1 text-white" onClick={vaciar}>Sí, vaciar</button>
-                    <button type="button" className="rounded-full bg-k-cream px-3 py-1" onClick={() => setVaciando(false)}>No</button>
-                  </p>
+                  <>
+                    <span className="text-sm font-semibold">¿Quitar todos los productos?</span>
+                    <span className="flex gap-2">
+                      <button type="button" className="rounded-full bg-k-cream px-4 py-1.5 text-sm font-semibold" onClick={() => setVaciando(false)}>No</button>
+                      <button type="button" className="rounded-full bg-red-600 px-4 py-1.5 text-sm font-semibold text-white" onClick={vaciar}>Sí, vaciar</button>
+                    </span>
+                  </>
                 ) : (
-                  <button type="button" className="text-sm font-semibold text-k-ink/60 underline hover:text-red-700" onClick={() => setVaciando(true)}>
-                    Vaciar carrito
+                  <button type="button" className="vaciar" onClick={() => setVaciando(true)}>
+                    <Papelera /> Vaciar pedido
                   </button>
                 )}
               </div>
