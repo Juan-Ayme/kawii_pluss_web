@@ -42,13 +42,22 @@ export const CATEGORIES = [
   { id: "cocina", name: "Cocina", desc: "Utensilios y mini electrodomésticos.", color: "#ff5500" },
 ] as const;
 
-// Datos legales para la política de privacidad (Ley 29733). COMPLETAR antes de publicar.
-export const LEGAL = {
-  razonSocial: "[COMPLETAR: razón social]",
-  ruc: "[COMPLETAR: RUC]",
-  domicilio: "[COMPLETAR: domicilio fiscal]",
-  correo: "[COMPLETAR: correo para temas de datos personales]",
-  // Código que da la Autoridad Nacional de Protección de Datos Personales al inscribir el banco de datos.
-  bancoDeDatos: "[COMPLETAR: código de inscripción del banco de datos de clientes]",
+// Datos legales para la política de privacidad (Ley 29733), según la ficha RUC de SUNAT.
+export const LEGAL: {
+  razonSocial: string;
+  nombreComercial: string;
+  ruc: string;
+  domicilio: string;
+  correo: string; // vacío: la política solo ofrece WhatsApp
+  bancoDeDatos: string; // código de la Autoridad Nacional de Protección de Datos Personales; vacío hasta inscribirlo
+  politicaVersion: string;
+} = {
+  razonSocial: "LERTICE PERU S.A.C.",
+  nombreComercial: "Tiendas Kawii Pluss",
+  ruc: "20613049372",
+  domicilio:
+    "Av. Mariscal Andrés Avelino Cáceres N.º 691, Cercado (frente al Parque Magdalena, 2.º nivel), Huamanga, Ayacucho",
+  correo: "",
+  bancoDeDatos: "",
   politicaVersion: "2026-11-30", // igual a POLITICA_VERSION del backend
-} as const;
+};

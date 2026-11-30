@@ -26,9 +26,12 @@ export default function Privacidad() {
 
         <H2>Quién es responsable</H2>
         <p>
-          {LEGAL.razonSocial}, RUC {LEGAL.ruc}, con domicilio en {LEGAL.domicilio}. Tus datos se guardan en el banco
-          de datos de clientes inscrito ante la Autoridad Nacional de Protección de Datos Personales con el código{" "}
-          {LEGAL.bancoDeDatos}.
+          {LEGAL.razonSocial} ({LEGAL.nombreComercial}), RUC {LEGAL.ruc}, con domicilio en {LEGAL.domicilio}. Tus
+          datos se guardan en nuestro banco de datos de clientes
+          {LEGAL.bancoDeDatos
+            ? `, inscrito ante la Autoridad Nacional de Protección de Datos Personales con el código ${LEGAL.bancoDeDatos}`
+            : ""}
+          .
         </p>
 
         <H2>Qué datos pedimos</H2>
@@ -71,7 +74,7 @@ export default function Privacidad() {
         <H2>Tus derechos</H2>
         <p>
           Puedes pedirnos acceder a tus datos, corregirlos, borrarlos u oponerte a que los usemos (derechos ARCO), y
-          retirar tu consentimiento cuando quieras. Escríbenos a {LEGAL.correo} o por WhatsApp al {wa}. Te
+          retirar tu consentimiento cuando quieras. Escríbenos {LEGAL.correo ? `a ${LEGAL.correo} o ` : ""}por WhatsApp al {wa}. Te
           respondemos en los plazos que fija la ley. Si no estás conforme con la respuesta, puedes acudir a la
           Autoridad Nacional de Protección de Datos Personales del Ministerio de Justicia y Derechos Humanos.
         </p>
