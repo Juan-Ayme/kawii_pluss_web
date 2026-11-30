@@ -62,6 +62,25 @@
   background: var(--k-cream);
   font-weight: 700;
 }
+/* Quitar un producto del carrito */
+.quitar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  margin-left: 0.5rem;
+  place-items: center;
+  border-radius: 50%;
+  color: color-mix(in srgb, var(--k-ink) 55%, transparent);
+  transition: background-color 0.15s, color 0.15s;
+}
+.quitar:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.quitar:focus-visible {
+  outline: 3px solid var(--k-orange);
+  outline-offset: 2px;
+}
 .volador {
   position: fixed;
   z-index: 70;

@@ -164,6 +164,17 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
     setAviso(`${nombre} agregado a tu pedido. Cantidad: ${n}`); // para lectores de pantalla
   };
 
+  const quitarProducto = (id: string, nombre: string) => {
+    fijar(id, 0);
+    setAviso(`${nombre} quitado de tu pedido`);
+  };
+  const [vaciando, setVaciando] = useState(false);
+  const vaciar = () => {
+    guardar({});
+    setVaciando(false);
+    setAviso("Tu pedido quedó vacío");
+  };
+
   const [cliente, setCliente] = useState<Cliente>(CLIENTE_VACIO);
   // Los datos recordados se leen al abrir el carrito (no al renderizar: el servidor no tiene localStorage).
   const abrir = () => {
@@ -287,6 +298,12 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                           <button type="button" className="paso" onClick={() => fijar(l.id, l.n - 1)} aria-label={`Quitar una unidad de ${l.nombre}${l.color ? `, color ${l.color.nombre}` : ""}`}>−</button>
                           <span className="w-8 text-center font-bold tabular-nums">{l.n}</span>
                           <button type="button" className="paso" onClick={() => fijar(l.id, l.n + 1)} aria-label={`Agregar una unidad de ${l.nombre}${l.color ? `, color ${l.color.nombre}` : ""}`}>+</button>
+                          <button type="button" className="quitar" onClick={() => quitarProducto(l.id, l.nombre)}
+                            aria-label={`Quitar ${l.nombre}${l.color ? `, color ${l.color.nombre}` : ""} del pedido`} title="Quitar del pedido">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+                            </svg>
+                          </button>
                         </div>
                         <span className="font-bold tabular-nums">{soles(l.n * l.precio)}</span>
                       </div>
@@ -294,6 +311,19 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                   </li>
                 ))}
               </ul>
+              <div className="flex justify-end pb-3">
+                {vaciando ? (
+                  <p className="flex items-center gap-3 text-sm font-semibold">
+                    ¿Quitar todos los productos?
+                    <button type="button" className="rounded-full bg-red-600 px-3 py-1 text-white" onClick={vaciar}>Sí, vaciar</button>
+                    <button type="button" className="rounded-full bg-k-cream px-3 py-1" onClick={() => setVaciando(false)}>No</button>
+                  </p>
+                ) : (
+                  <button type="button" className="text-sm font-semibold text-k-ink/60 underline hover:text-red-700" onClick={() => setVaciando(true)}>
+                    Vaciar carrito
+                  </button>
+                )}
+              </div>
               <div className="flex items-baseline justify-between border-t-2 border-k-ink/10 pt-4">
                 <span className="font-semibold">Total</span>
                 <span className="font-display text-3xl font-bold text-k-orange tabular-nums">{soles(total)}</span>
