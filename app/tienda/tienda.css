@@ -382,3 +382,24 @@ button.agregar:active {
     transform: translateY(40%);
   }
 }
+
+/* Datos del cliente en el carrito */
+.campo {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  border-radius: 0.9rem;
+  border: 2px solid color-mix(in srgb, var(--k-ink) 12%, transparent);
+  background: #fff;
+  padding: 0.6rem 0.85rem;
+  font-weight: 500;
+  font-size: 1rem; /* 16px: iOS no hace zoom al escribir */
+}
+.campo:focus-visible {
+  outline: none;
+  border-color: var(--k-orange);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-orange) 25%, transparent);
+}
+.campo:user-invalid {
+  border-color: #b91c1c;
+}

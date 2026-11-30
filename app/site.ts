@@ -41,3 +41,14 @@ export const CATEGORIES = [
   { id: "tecno", name: "Tecnología", desc: "Gadgets y accesorios útiles y modernos.", color: "#050505" },
   { id: "cocina", name: "Cocina", desc: "Utensilios y mini electrodomésticos.", color: "#ff5500" },
 ] as const;
+
+// Datos legales para la política de privacidad (Ley 29733). COMPLETAR antes de publicar.
+export const LEGAL = {
+  razonSocial: "[COMPLETAR: razón social]",
+  ruc: "[COMPLETAR: RUC]",
+  domicilio: "[COMPLETAR: domicilio fiscal]",
+  correo: "[COMPLETAR: correo para temas de datos personales]",
+  // Código que da la Autoridad Nacional de Protección de Datos Personales al inscribir el banco de datos.
+  bancoDeDatos: "[COMPLETAR: código de inscripción del banco de datos de clientes]",
+  politicaVersion: "2026-11-30", // igual a POLITICA_VERSION del backend
+} as const;

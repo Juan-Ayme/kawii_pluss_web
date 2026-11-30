@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { createContext, useContext, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { SITE } from "../site";
 import { SocialIcons } from "../components/Icons";
 import { claveDe, CUALQUIERA, eligeColor, nombresColores } from "./colores";
+import { crearPedido, type LineaPedido } from "./pedido";
 import { MAX_UNIDADES as MAX, mayorDe, nombreVariante, precioUnidad, soles, type Producto, type Variante } from "./tipos";
 
 // En el navegador solo se guarda {clave: cantidad}; la clave es el SKU y su color (ver claveDe). Nombre, precio y foto salen siempre del
@@ -60,6 +62,34 @@ function fijar(id: string, n: number) {
   guardar(c);
 }
 
+// Con DNI el cliente suma y ve sus puntos; quien no quiere darlo pone su nombre (uno de los dos).
+// Se recuerdan en este navegador el celular, el nombre y esa elección. El DNI no se guarda.
+type Cliente = { nombre: string; telefono: string; dni: string; sinDni: boolean; acepta: boolean };
+const CLAVE_CLIENTE = "kawii-cliente";
+const CLIENTE_VACIO: Cliente = { nombre: "", telefono: "", dni: "", sinDni: false, acepta: false };
+
+function leerCliente(): Cliente {
+  try {
+    const g: unknown = JSON.parse(localStorage.getItem(CLAVE_CLIENTE) ?? "{}");
+    if (g && typeof g === "object") {
+      const { nombre, telefono, sinDni } = g as Record<string, unknown>;
+      return {
+        ...CLIENTE_VACIO,
+        nombre: typeof nombre === "string" ? nombre.slice(0, 80) : "",
+        telefono: typeof telefono === "string" ? telefono.slice(0, 16) : "",
+        sinDni: sinDni === true,
+      };
+    }
+  } catch {}
+  return CLIENTE_VACIO;
+}
+
+function guardarCliente(c: Cliente) {
+  try {
+    localStorage.setItem(CLAVE_CLIENTE, JSON.stringify({ nombre: c.nombre.trim(), telefono: c.telefono.trim(), sinDni: c.sinDni }));
+  } catch {}
+}
+
 /** Claves del carrito que puede tener un SKU: sin color elegido y una por cada color. */
 const opcionesDe = (v: Variante) => [CUALQUIERA, ...(eligeColor(v) ? v.colores : [])];
 /** Unidades del SKU en el carrito, sumando sus colores: con ellas se decide el precio por mayor. */
@@ -97,7 +127,7 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
               : null;
             const esMayor = unidad < v.precio;
             const faltan = mayor && !esMayor ? mayor.desde - delSku : 0;
-            return [{ id, n, nombre, color, sku: v.sku, precio: unidad, normal: v.precio, mayor: mayor?.precio, esMayor, faltan, thumb: (v.fotos[0] ?? p.foto).thumb }];
+            return [{ id, vid: v.id, n, nombre, color, sku: v.sku, precio: unidad, normal: v.precio, mayor: mayor?.precio, esMayor, faltan, thumb: (v.fotos[0] ?? p.foto).thumb }];
           });
         }),
       ),
@@ -107,7 +137,6 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
   const total = lineas.reduce((s, l) => s + l.n * l.precio, 0);
   const ahorro = lineas.reduce((s, l) => s + l.n * (l.normal - l.precio), 0);
 
-  const abrir = () => dialogo.current?.showModal();
   const cerrar = () => dialogo.current?.close();
   const [aviso, setAviso] = useState("");
   const agregar = (id: string, nombre: string, cantidad = 1) => {
@@ -116,13 +145,59 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
     setAviso(`${nombre} agregado a tu pedido. Cantidad: ${n}`); // para lectores de pantalla
   };
 
-  const pedir = () => {
-    const msg = [
-      `¡Hola ${SITE.name}! 👋 Quiero hacer este pedido:`,
-      ...lineas.map((l) => `• ${l.n} x ${l.nombre}${l.sku ? ` (${l.sku})` : ""}${l.color ? `, color: ${l.color.nombre}` : ""}${l.esMayor ? `, por mayor ${soles(l.precio)} c/u` : ""} = ${soles(l.n * l.precio)}`),
-      `Total: ${soles(total)}`,
+  const [cliente, setCliente] = useState<Cliente>(CLIENTE_VACIO);
+  // Los datos recordados se leen al abrir el carrito (no al renderizar: el servidor no tiene localStorage).
+  const abrir = () => {
+    setCliente((c) => (c.nombre || c.telefono || c.dni ? c : { ...leerCliente(), acepta: c.acepta }));
+    dialogo.current?.showModal();
+  };
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState("");
+
+  const mensaje = (numero: string | null, ls: { n: number; nombre: string; sku: string | null; color: string | null; precio: number }[], tot: number) =>
+    [
+      `¡Hola ${SITE.name}! Quiero hacer este pedido${numero ? ` (${numero})` : ""}:`,
+      ...ls.map((l) => `• ${l.n} x ${l.nombre}${l.sku ? ` (${l.sku})` : ""}${l.color ? `, color: ${l.color}` : ""} = ${soles(l.n * l.precio)}`),
+      `Total: ${soles(tot)}`,
+      ...(cliente.sinDni ? [`A nombre de: ${cliente.nombre.trim()}`] : []),
+      // Sin número de pedido (el sistema no respondió) el equipo necesita el DNI para ubicar al cliente.
+      ...(!numero && !cliente.sinDni ? [`DNI: ${cliente.dni}`] : []),
     ].join("\n");
-    window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+
+  const pedir = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (enviando) return;
+    setError("");
+    setEnviando(true);
+    guardarCliente(cliente);
+    // La ventana se abre YA (en el clic): si se abre después de esperar al servidor, el navegador la bloquea.
+    const ventana = window.open("", "_blank");
+    if (ventana) ventana.opener = null;
+    const ir = (texto: string) => {
+      const url = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(texto)}`;
+      if (ventana) ventana.location.href = url;
+      else window.location.href = url;
+    };
+    const locales = lineas.map((l) => ({ ...l, color: l.color?.nombre ?? null }));
+    try {
+      const r = await crearPedido({
+        nombre: cliente.sinDni ? cliente.nombre : "",
+        dni: cliente.sinDni ? "" : cliente.dni,
+        telefono: cliente.telefono,
+        acepta: cliente.acepta,
+        items: lineas.map((l) => ({ variante_id: l.vid, n: l.n, color: l.color?.nombre ?? null })),
+      });
+      if (r.ok) ir(mensaje(r.numero, r.lineas as LineaPedido[], r.total));
+      else if (r.reintentar) ir(mensaje(null, locales, total)); // sin sistema igual se vende: va sin número
+      else {
+        ventana?.close();
+        setError(r.error);
+      }
+    } catch {
+      ir(mensaje(null, locales, total));
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (
@@ -194,10 +269,45 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
               {ahorro > 0.004 && (
                 <p className="mt-1 text-right text-sm font-semibold text-k-green">Ahorras {soles(ahorro)}</p>
               )}
-              <button type="button" onClick={pedir} className="btn btn-orange mt-5 w-full justify-center text-lg">
-                <SocialIcons.whatsapp className="h-6 w-6" />
-                Pedir por WhatsApp
-              </button>
+              <form onSubmit={pedir} className="mt-6 space-y-3 rounded-3xl bg-k-cream/60 p-4 sm:p-5">
+                <h3 className="font-display text-xl font-bold">Tus datos</h3>
+                {cliente.sinDni ? (
+                  <label className="block text-sm font-semibold">
+                    Nombre
+                    <input required minLength={2} maxLength={80} autoComplete="given-name" className="campo" value={cliente.nombre}
+                      onChange={(e) => setCliente({ ...cliente, nombre: e.target.value })} />
+                  </label>
+                ) : (
+                  <label className="block text-sm font-semibold">
+                    DNI <span className="font-normal text-k-ink/60">· con tu DNI sumas y ves tus puntos</span>
+                    <input required inputMode="numeric" pattern="\d{8}" minLength={8} maxLength={8} autoComplete="off" className="campo"
+                      value={cliente.dni} onChange={(e) => setCliente({ ...cliente, dni: e.target.value.replace(/\D/g, "") })} />
+                  </label>
+                )}
+                <button type="button" className="text-sm font-semibold text-k-orange underline"
+                  onClick={() => setCliente({ ...cliente, sinDni: !cliente.sinDni })}>
+                  {cliente.sinDni ? "Prefiero poner mi DNI" : "No tengo DNI o prefiero no darlo"}
+                </button>
+                <label className="block text-sm font-semibold">
+                  Celular (WhatsApp)
+                  <input required inputMode="tel" autoComplete="tel-national" pattern="\+?[0-9 ]{9,15}" maxLength={16}
+                    placeholder="9xx xxx xxx" className="campo" value={cliente.telefono}
+                    onChange={(e) => setCliente({ ...cliente, telefono: e.target.value })} />
+                </label>
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" required className="mt-1 h-4 w-4 accent-k-orange" checked={cliente.acepta}
+                    onChange={(e) => setCliente({ ...cliente, acepta: e.target.checked })} />
+                  <span>
+                    Acepto que Kawii Pluss use estos datos para atender mi pedido, según la{" "}
+                    <Link href="/privacidad" target="_blank" className="font-semibold text-k-orange underline">política de privacidad</Link>.
+                  </span>
+                </label>
+                {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
+                <button type="submit" disabled={enviando} className="btn btn-orange w-full justify-center text-lg disabled:opacity-60">
+                  <SocialIcons.whatsapp className="h-6 w-6" />
+                  {enviando ? "Registrando…" : "Pedir por WhatsApp"}
+                </button>
+              </form>
               <p className="mt-4 text-center text-xs text-k-ink/60">
                 Confirmamos disponibilidad, pago y entrega por WhatsApp.
               </p>
