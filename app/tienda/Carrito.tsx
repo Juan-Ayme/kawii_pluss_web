@@ -4,7 +4,10 @@ import Link from "next/link";
 import { createContext, useContext, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { SITE } from "../site";
 import { SocialIcons } from "../components/Icons";
+import { CampoCantidad } from "./CampoCantidad";
 import { claveDe, CUALQUIERA, eligeColor, nombresColores } from "./colores";
+import { CamposEntrega, ENTREGA_VACIA, guardarEntrega, leerEntrega, lineasEntrega, type Entrega } from "./Entrega";
+import { Falta } from "./Falta";
 import { crearPedido, type LineaPedido } from "./pedido";
 import { MAX_UNIDADES as MAX, mayorDe, nombreVariante, precioUnidad, soles, type Producto, type Variante } from "./tipos";
 
@@ -68,12 +71,14 @@ type Cliente = { nombre: string; telefono: string; dni: string; sinDni: boolean;
 const CLAVE_CLIENTE = "kawii-cliente";
 const CLIENTE_VACIO: Cliente = { nombre: "", telefono: "", dni: "", sinDni: false, acepta: false };
 
-type Campo = "nombre" | "dni" | "telefono" | "acepta";
+type Campo = "nombre" | "dni" | "telefono" | "acepta" | "entrega" | "direccion";
 const AVISOS: Record<Campo, string> = {
   nombre: "Escribe tu nombre para saber a quién atendemos.",
   dni: "Escribe los 8 números de tu DNI.",
   telefono: "Escribe tu celular de 9 dígitos, por ejemplo 987 654 321.",
   acepta: "Para enviar tu pedido, marca esta casilla.",
+  entrega: "Elige cómo quieres recibir tu pedido.",
+  direccion: "Usa tu ubicación o escribe tu dirección.",
 };
 
 function Papelera() {
@@ -81,17 +86,6 @@ function Papelera() {
     <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
     </svg>
-  );
-}
-
-/** Aviso bajo un campo que falta, con el estilo de la tienda. */
-function Falta({ campo, texto }: { campo: Campo; texto?: string }) {
-  if (!texto) return null;
-  return (
-    <span id={`falta-${campo}`} role="alert" className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-red-700">
-      <span aria-hidden="true" className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-red-600 text-xs font-bold text-white">!</span>
-      {texto}
-    </span>
   );
 }
 
@@ -185,8 +179,10 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
 
   const [cliente, setCliente] = useState<Cliente>(CLIENTE_VACIO);
   // Los datos recordados se leen al abrir el carrito (no al renderizar: el servidor no tiene localStorage).
+  const [entrega, setEntrega] = useState<Entrega>(ENTREGA_VACIA);
   const abrir = () => {
     setCliente((c) => (c.nombre || c.telefono || c.dni ? c : { ...leerCliente(), acepta: c.acepta }));
+    setEntrega((e) => (e.modo ? e : leerEntrega()));
     dialogo.current?.showModal();
   };
   const [enviando, setEnviando] = useState(false);
@@ -200,7 +196,10 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
     const nombre = campo.name as Campo;
     if (!(nombre in AVISOS)) return;
     setFaltan((f) => ({ ...f, [nombre]: AVISOS[nombre] }));
-    if (e.currentTarget.querySelector(":invalid") === campo) campo.focus();
+    if (e.currentTarget.querySelector(":invalid") === campo) {
+      campo.focus({ preventScroll: true });
+      (campo.closest("label") ?? campo).scrollIntoView({ block: "center", behavior: "smooth" });
+    }
   };
   const ayuda = (c: Campo) =>
     faltan[c] ? { "aria-invalid": true, "aria-describedby": `falta-${c}` } : {};
@@ -213,6 +212,7 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
       ...(cliente.sinDni ? [`A nombre de: ${cliente.nombre.trim()}`] : []),
       // Sin número de pedido (el sistema no respondió) el equipo necesita el DNI para ubicar al cliente.
       ...(!numero && !cliente.sinDni ? [`DNI: ${cliente.dni}`] : []),
+      ...lineasEntrega(entrega),
     ].join("\n");
 
   const pedir = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -221,6 +221,7 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
     setError("");
     setEnviando(true);
     guardarCliente(cliente);
+    guardarEntrega(entrega);
     // La ventana se abre YA (en el clic): si se abre después de esperar al servidor, el navegador la bloquea.
     const ventana = window.open("", "_blank");
     if (ventana) ventana.opener = null;
@@ -319,7 +320,7 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                           {/* En 1 no baja: para sacar el producto está la papelera (una sola forma de quitar). */}
                           <button type="button" disabled={l.n <= 1} onClick={() => fijar(l.id, l.n - 1)}
                             aria-label={`Una unidad menos de ${l.nombre}`}>−</button>
-                          <span className="w-8 text-center font-bold tabular-nums">{l.n}</span>
+                          <CampoCantidad valor={l.n} onCambio={(m) => fijar(l.id, m)} etiqueta={`Cantidad de ${l.nombre}`} />
                           <button type="button" onClick={() => fijar(l.id, l.n + 1)} aria-label={`Una unidad más de ${l.nombre}`}>+</button>
                         </div>
                         <span className="whitespace-nowrap font-bold tabular-nums sm:text-lg">{soles(l.n * l.precio)}</span>
@@ -382,6 +383,8 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                     onChange={(e) => { setCliente({ ...cliente, telefono: e.target.value }); quitar("telefono"); }} />
                   <Falta campo="telefono" texto={faltan.telefono} />
                 </label>
+                <CamposEntrega valor={entrega} onCambio={setEntrega}
+                  avisos={{ entrega: faltan.entrega, direccion: faltan.direccion }} limpiar={quitar} />
                 <div>
                   <label className={`flex items-start gap-2 rounded-2xl text-sm transition-colors ${faltan.acepta ? "-m-2 bg-red-50 p-2 ring-2 ring-red-300" : ""}`}>
                     <input name="acepta" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-k-orange" checked={cliente.acepta}

@@ -42,12 +42,20 @@ export default function Privacidad() {
             nos das tu nombre.
           </li>
           <li>Lo que pides: productos, cantidades y precios.</li>
+          <li>
+            Si pides envío a domicilio: tu dirección y una referencia, o tu ubicación si eliges usar la de tu
+            celular.
+          </li>
         </ul>
         <p>
           Con tu DNI buscamos tu ficha de cliente en nuestro sistema de ventas para atender tu pedido y tus puntos. Ese
           dato solo lo ve nuestro equipo: la web no muestra a nadie el nombre que corresponde a un DNI.
         </p>
-        <p>No pedimos tu dirección ni datos de pago en la web: eso lo coordinamos contigo por WhatsApp.</p>
+        <p>
+          Tu dirección y tu ubicación solo viajan en tu mensaje de WhatsApp: no las guardamos en nuestro sistema. Tu
+          ubicación se toma solo si tocas «Usar mi ubicación» y das permiso en tu celular. No pedimos datos de pago en
+          la web: eso lo coordinamos contigo por WhatsApp.
+        </p>
 
         <H2>Para qué los usamos</H2>
         <ul className="list-disc space-y-1 pl-6">
@@ -67,7 +75,8 @@ export default function Privacidad() {
         <H2>Cuánto tiempo los guardamos</H2>
         <p>
           Los pedidos, hasta 2 años desde que los haces. El enlace personal vence a los 90 días y puedes pedirnos que
-          lo anulemos antes. Tu navegador recuerda tu nombre y celular para tu próximo pedido; puedes borrarlos
+          lo anulemos antes. Tu navegador recuerda tu nombre, celular, forma de entrega y dirección escrita para tu
+          próximo pedido (no tu ubicación); puedes borrarlos
           limpiando los datos del sitio en tu navegador.
         </p>
 

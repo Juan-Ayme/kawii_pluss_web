@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BotonAgregar } from "./BotonAgregar";
+import { CampoCantidad } from "./CampoCantidad";
 import { useTienda } from "./Carrito";
 import { claveDe, CUALQUIERA, eligeColor, nombresColores } from "./colores";
 import { Precio } from "./Precio";
@@ -70,7 +71,7 @@ export function Comprador({ p, iv, onVariante, foto, despues }: Props) {
       <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-4">
         <div className="cantidad" role="group" aria-label="Cantidad">
           <button type="button" onClick={() => setCantidad((n) => Math.max(1, n - 1))} disabled={cantidad === 1} aria-label="Una unidad menos">−</button>
-          <output aria-live="polite">{cantidad}</output>
+          <CampoCantidad valor={cantidad} onCambio={setCantidad} etiqueta="Cantidad" />
           <button type="button" onClick={() => setCantidad((n) => Math.min(MAX_UNIDADES, n + 1))} disabled={cantidad === MAX_UNIDADES} aria-label="Una unidad más">+</button>
         </div>
         <BotonAgregar

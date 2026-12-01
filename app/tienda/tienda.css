@@ -451,6 +451,76 @@ button.agregar:active {
   font-size: 1.1rem;
   font-variant-numeric: tabular-nums;
 }
+/* Entrega: dos tarjetas para elegir y el botón de ubicación */
+.entrega-opcion {
+  display: grid;
+  gap: 0.15rem;
+  border: 2px solid color-mix(in srgb, var(--k-ink) 12%, transparent);
+  border-radius: 1rem;
+  background: #fff;
+  padding: 0.7rem 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.entrega-opcion:hover {
+  border-color: color-mix(in srgb, var(--k-orange) 50%, transparent);
+}
+.entrega-opcion.elegida {
+  border-color: var(--k-orange);
+  background: color-mix(in srgb, var(--k-orange) 8%, #fff);
+}
+.entrega-opcion:has(input:focus-visible) {
+  outline: 3px solid var(--k-orange);
+  outline-offset: 2px;
+}
+.btn-ubicacion {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 2px solid var(--k-orange);
+  background: #fff;
+  padding: 0.65rem 1rem;
+  font-weight: 700;
+  color: var(--k-orange);
+  transition: background-color 0.15s;
+}
+.btn-ubicacion:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--k-orange) 8%, #fff);
+}
+.btn-ubicacion:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+/* Cantidad que se puede escribir: se ve como el número, se nota al tocarla */
+.num-cantidad {
+  width: 2.8rem;
+  min-width: 0;
+  border: 0;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  padding: 0.25rem 0;
+  cursor: text;
+}
+.num-cantidad:hover {
+  background: color-mix(in srgb, #fff 55%, transparent);
+}
+.num-cantidad:focus-visible,
+.num-cantidad:focus {
+  outline: none;
+  background: #fff;
+  color: var(--k-ink);
+  box-shadow: 0 0 0 2px var(--k-orange);
+}
 /* Elección rápida: en celular sube desde abajo */
 @media (max-width: 640px) {
   .catalog-dialog.hoja {

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { CampoCantidad } from "./CampoCantidad";
 import { useTienda } from "./Carrito";
 import { claveDe, eligeColor } from "./colores";
 import { EleccionRapida } from "./EleccionRapida";
@@ -81,7 +82,7 @@ function AgregarSimple({ p, foto }: Accion) {
       >
         −
       </button>
-      <output aria-live="polite">{n}</output>
+      <CampoCantidad valor={n} onCambio={(m) => fijar(clave, m)} etiqueta={`Cantidad de ${p.nombre}`} />
       <button ref={boton} type="button" aria-label="Una unidad más" disabled={n >= MAX_UNIDADES} onClick={sumar}>
         +
       </button>
