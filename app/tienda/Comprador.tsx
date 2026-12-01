@@ -4,9 +4,7 @@ import { useState } from "react";
 import { BotonAgregar } from "./BotonAgregar";
 import { CampoCantidad } from "./CampoCantidad";
 import { useTienda } from "./Carrito";
-import { claveDe, CUALQUIERA, eligeColor, nombresColores } from "./colores";
 import { Precio } from "./Precio";
-import { SelectorColor } from "./SelectorColor";
 import { MAX_UNIDADES, nombreVariante, precioUnidad, soles, type Producto } from "./tipos";
 
 type Props = {
@@ -18,10 +16,8 @@ type Props = {
   despues?: () => void;
 };
 
-/** Precio, opción, color, cantidad y botón. Se usa en la ficha y en la elección rápida de la lista. */
+/** Precio, opción, cantidad y botón. Se usa en la ficha y en la elección rápida de la lista. */
 export function Comprador({ p, iv, onVariante, foto, despues }: Props) {
-  const [color, setColor] = useState<string | null>(null);
-  const [falta, setFalta] = useState(false);
   const [cantidad, setCantidad] = useState(1);
   const { unidadesDe } = useTienda();
   const v = p.variantes[iv];
@@ -43,8 +39,6 @@ export function Comprador({ p, iv, onVariante, foto, despues }: Props) {
                 aria-pressed={i === iv}
                 onClick={() => {
                   onVariante(i);
-                  setColor(null);
-                  setFalta(false);
                   setCantidad(1);
                 }}
               >
@@ -57,17 +51,6 @@ export function Comprador({ p, iv, onVariante, foto, despues }: Props) {
         v.nombre && <p className="mt-3">{v.nombre}</p>
       )}
 
-      <SelectorColor
-        key={v.id}
-        v={v}
-        color={color}
-        falta={falta}
-        onElegir={(c) => {
-          setColor(c);
-          setFalta(false);
-        }}
-      />
-
       <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-4">
         <div className="cantidad" role="group" aria-label="Cantidad">
           <button type="button" onClick={() => setCantidad((n) => Math.max(1, n - 1))} disabled={cantidad === 1} aria-label="Una unidad menos">−</button>
@@ -75,17 +58,12 @@ export function Comprador({ p, iv, onVariante, foto, despues }: Props) {
           <button type="button" onClick={() => setCantidad((n) => Math.min(MAX_UNIDADES, n + 1))} disabled={cantidad === MAX_UNIDADES} aria-label="Una unidad más">+</button>
         </div>
         <BotonAgregar
-          clave={claveDe(v.id, color)}
+          clave={String(v.id)}
           cantidad={cantidad}
           etiqueta={`Agregar ${cantidad}`}
-          producto={color && color !== CUALQUIERA ? `${p.nombre}, color ${nombresColores(v.colores).get(color)}` : p.nombre}
+          producto={p.nombre}
           foto={foto}
           className="btn btn-orange btn-shine flex-1 justify-center whitespace-nowrap !px-4 tabular-nums sm:min-w-56 sm:text-lg"
-          antes={() => {
-            const ok = !eligeColor(v) || color !== null;
-            setFalta(!ok);
-            return ok;
-          }}
           despues={() => {
             setCantidad(1);
             despues?.();

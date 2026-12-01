@@ -43,8 +43,8 @@ export default function Privacidad() {
           </li>
           <li>Lo que pides: productos, cantidades y precios.</li>
           <li>
-            Si pides envío a domicilio: tu dirección y una referencia, o tu ubicación si eliges usar la de tu
-            celular.
+            Si pides envío: tu departamento, provincia o distrito, dirección, una referencia y la agencia que
+            prefieras, o tu ubicación si eliges usar la de tu celular.
           </li>
         </ul>
         <p>
@@ -75,7 +75,7 @@ export default function Privacidad() {
         <H2>Cuánto tiempo los guardamos</H2>
         <p>
           Los pedidos, hasta 2 años desde que los haces. El enlace personal vence a los 90 días y puedes pedirnos que
-          lo anulemos antes. Tu navegador recuerda tu nombre, celular, forma de entrega y dirección escrita para tu
+          lo anulemos antes. Tu navegador recuerda tu nombre, celular y los datos de envío que escribiste para tu
           próximo pedido (no tu ubicación); puedes borrarlos
           limpiando los datos del sitio en tu navegador.
         </p>

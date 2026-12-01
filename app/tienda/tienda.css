@@ -159,42 +159,6 @@
   will-change: transform, opacity;
   filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.25));
 }
-.muestra {
-  display: inline-block;
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 1px solid rgb(5 5 5 / 0.2);
-}
-.muestra-chica {
-  width: 14px;
-  height: 14px;
-}
-.color-opcion {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: 999px;
-  border: 2px solid rgb(5 5 5 / 0.12);
-  background: white;
-  padding: 0.35rem 1rem 0.35rem 0.5rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-  transition: border-color 0.2s;
-}
-.color-opcion:hover {
-  border-color: var(--k-yellow);
-}
-.color-opcion[aria-pressed="true"] {
-  border-color: var(--k-orange);
-  box-shadow: inset 0 0 0 1px var(--k-orange);
-}
-.color-opcion:focus-visible {
-  outline: 3px solid var(--k-orange);
-  outline-offset: 2px;
-}
 .precio-solo {
   margin-top: 0.5rem;
   color: var(--k-orange);
@@ -372,26 +336,6 @@ button.bloque:focus-visible {
   line-height: 1.375;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-}
-.producto-colores {
-  position: absolute;
-  bottom: 0.5rem;
-  left: 0.5rem;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  border-radius: 999px;
-  background: white;
-  padding: 0.25rem 0.35rem;
-}
-.producto-colores i {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 1px solid rgb(5 5 5 / 0.2);
-}
-.producto-colores b {
-  font-size: 0.7rem;
 }
 /* Un solo botón para todos los productos */
 .agregar {

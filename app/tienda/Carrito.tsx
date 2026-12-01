@@ -5,13 +5,12 @@ import { createContext, useContext, useMemo, useRef, useState, useSyncExternalSt
 import { SITE } from "../site";
 import { SocialIcons } from "../components/Icons";
 import { CampoCantidad } from "./CampoCantidad";
-import { claveDe, CUALQUIERA, eligeColor, nombresColores } from "./colores";
 import { CamposEntrega, ENTREGA_VACIA, guardarEntrega, leerEntrega, lineasEntrega, type Entrega } from "./Entrega";
 import { Falta } from "./Falta";
 import { crearPedido, type LineaPedido } from "./pedido";
 import { MAX_UNIDADES as MAX, mayorDe, nombreVariante, precioUnidad, soles, type Producto, type Variante } from "./tipos";
 
-// En el navegador solo se guarda {clave: cantidad}; la clave es el SKU y su color (ver claveDe). Nombre, precio y foto salen siempre del
+// En el navegador solo se guarda {id del SKU: cantidad}. Nombre, precio y foto salen siempre del
 // catálogo vigente, así un carrito viejo nunca muestra un precio desactualizado.
 type Cantidades = Record<string, number>;
 const CLAVE = "kawii-carrito";
@@ -25,8 +24,10 @@ function leer(): Cantidades {
   try {
     const guardado: unknown = JSON.parse(localStorage.getItem(CLAVE) ?? "{}");
     if (guardado && typeof guardado === "object") {
-      for (const [id, n] of Object.entries(guardado)) {
-        if (Number.isInteger(n) && n > 0) limpio[id] = Math.min(n, MAX);
+      for (const [clave, n] of Object.entries(guardado)) {
+        // Carritos de cuando se elegía color ("5478:#ffff00"): se suman al SKU.
+        const id = clave.split(":")[0];
+        if (Number.isInteger(n) && n > 0) limpio[id] = Math.min((limpio[id] ?? 0) + n, MAX);
       }
     }
   } catch {
@@ -71,14 +72,16 @@ type Cliente = { nombre: string; telefono: string; dni: string; sinDni: boolean;
 const CLAVE_CLIENTE = "kawii-cliente";
 const CLIENTE_VACIO: Cliente = { nombre: "", telefono: "", dni: "", sinDni: false, acepta: false };
 
-type Campo = "nombre" | "dni" | "telefono" | "acepta" | "entrega" | "direccion";
+type Campo = "nombre" | "dni" | "telefono" | "acepta" | "entrega" | "departamento" | "ciudad" | "direccion";
 const AVISOS: Record<Campo, string> = {
   nombre: "Escribe tu nombre para saber a quién atendemos.",
   dni: "Escribe los 8 números de tu DNI.",
   telefono: "Escribe tu celular de 9 dígitos, por ejemplo 987 654 321.",
   acepta: "Para enviar tu pedido, marca esta casilla.",
   entrega: "Elige cómo quieres recibir tu pedido.",
-  direccion: "Usa tu ubicación o escribe tu dirección.",
+  departamento: "Elige el departamento.",
+  ciudad: "Escribe tu provincia o distrito.",
+  direccion: "Escribe tu dirección o usa tu ubicación.",
 };
 
 function Papelera() {
@@ -111,10 +114,8 @@ function guardarCliente(c: Cliente) {
   } catch {}
 }
 
-/** Claves del carrito que puede tener un SKU: sin color elegido y una por cada color. */
-const opcionesDe = (v: Variante) => [CUALQUIERA, ...(eligeColor(v) ? v.colores : [])];
-/** Unidades del SKU en el carrito, sumando sus colores: con ellas se decide el precio por mayor. */
-const sumarSku = (c: Cantidades, v: Variante) => opcionesDe(v).reduce((s, o) => s + (c[claveDe(v.id, o)] ?? 0), 0);
+/** Unidades del SKU en el carrito: con ellas se decide el precio por mayor. */
+const sumarSku = (c: Cantidades, v: Variante) => c[String(v.id)] ?? 0;
 
 type Ctx = { productos: Producto[]; unidades: number; unidadesDe: (v: Variante) => number; agregar: (clave: string, nombre: string, cantidad?: number) => void; fijar: (clave: string, n: number) => void; abrir: () => void };
 const Contexto = createContext<Ctx | null>(null);
@@ -134,22 +135,14 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
       productos.flatMap((p) =>
         p.variantes.flatMap((v, i) => {
           const nombre = p.variantes.length > 1 || v.nombre ? `${p.nombre} - ${nombreVariante(v, i)}` : p.nombre;
-          const nombres = nombresColores(v.colores);
-          const opciones = opcionesDe(v);
-          const delSku = sumarSku(cantidades, v);
-          const unidad = precioUnidad(v, delSku);
+          const id = String(v.id);
+          const n = cantidades[id];
+          if (!n) return [];
+          const unidad = precioUnidad(v, n);
           const mayor = mayorDe(v);
-          return opciones.flatMap((c) => {
-            const id = claveDe(v.id, c);
-            const n = cantidades[id];
-            if (!n) return [];
-            const color = eligeColor(v)
-              ? { hex: c === CUALQUIERA ? null : c, nombre: nombres.get(c) ?? "Cualquiera" }
-              : null;
-            const esMayor = unidad < v.precio;
-            const faltan = mayor && !esMayor ? mayor.desde - delSku : 0;
-            return [{ id, vid: v.id, n, nombre, color, sku: v.sku, precio: unidad, normal: v.precio, mayor: mayor?.precio, esMayor, faltan, thumb: (v.fotos[0] ?? p.foto).thumb }];
-          });
+          const esMayor = unidad < v.precio;
+          const faltan = mayor && !esMayor ? mayor.desde - n : 0;
+          return [{ id, vid: v.id, n, nombre, sku: v.sku, precio: unidad, normal: v.precio, mayor: mayor?.precio, esMayor, faltan, thumb: (v.fotos[0] ?? p.foto).thumb }];
         }),
       ),
     [productos, cantidades],
@@ -230,14 +223,14 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
       if (ventana) ventana.location.href = url;
       else window.location.href = url;
     };
-    const locales = lineas.map((l) => ({ ...l, color: l.color?.nombre ?? null }));
+    const locales = lineas.map((l) => ({ ...l, color: null }));
     try {
       const r = await crearPedido({
         nombre: cliente.sinDni ? cliente.nombre : "",
         dni: cliente.sinDni ? "" : cliente.dni,
         telefono: cliente.telefono,
         acepta: cliente.acepta,
-        items: lineas.map((l) => ({ variante_id: l.vid, n: l.n, color: l.color?.nombre ?? null })),
+        items: lineas.map((l) => ({ variante_id: l.vid, n: l.n, color: null })),
       });
       if (r.ok) ir(mensaje(r.numero, r.lineas as LineaPedido[], r.total));
       else if (r.reintentar) ir(mensaje(null, locales, total)); // sin sistema igual se vende: va sin número
@@ -291,19 +284,11 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                     {/* eslint-disable-next-line @next/next/no-img-element -- directo de Cloudinary, sin gastar el optimizador de Vercel */}
                     <img src={l.thumb} alt="" width={96} height={96} className="h-16 w-16 shrink-0 rounded-2xl bg-k-cream object-contain p-1.5 sm:h-24 sm:w-24" />
                     <button type="button" className="quitar absolute right-0 top-4" onClick={() => quitarProducto(l.id, l.nombre)}
-                      aria-label={`Quitar ${l.nombre}${l.color ? `, color ${l.color.nombre}` : ""} del pedido`} title="Quitar del pedido">
+                      aria-label={`Quitar ${l.nombre} del pedido`} title="Quitar del pedido">
                       <Papelera />
                     </button>
                     <div className="min-w-0 flex-1 pr-11">
                       <p className="font-semibold leading-snug sm:text-[1.05rem]">{l.nombre}</p>
-                      {l.color && (
-                        <p className="mt-1 flex items-center gap-1.5 text-sm text-k-ink/70">
-                          {l.color.hex && (
-                            <span className="muestra muestra-chica" style={{ background: l.color.hex }} aria-hidden="true" />
-                          )}
-                          Color: {l.color.nombre}
-                        </p>
-                      )}
                       {l.esMayor && (
                         <p className="mt-1 flex items-baseline gap-2 text-sm tabular-nums">
                           <s className="text-k-ink/60">{soles(l.normal)}</s>
@@ -384,7 +369,7 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                   <Falta campo="telefono" texto={faltan.telefono} />
                 </label>
                 <CamposEntrega valor={entrega} onCambio={setEntrega}
-                  avisos={{ entrega: faltan.entrega, direccion: faltan.direccion }} limpiar={quitar} />
+                  avisos={{ entrega: faltan.entrega, departamento: faltan.departamento, ciudad: faltan.ciudad, direccion: faltan.direccion }} limpiar={quitar} />
                 <div>
                   <label className={`flex items-start gap-2 rounded-2xl text-sm transition-colors ${faltan.acepta ? "-m-2 bg-red-50 p-2 ring-2 ring-red-300" : ""}`}>
                     <input name="acepta" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-k-orange" checked={cliente.acepta}
