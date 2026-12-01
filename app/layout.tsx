@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   icons: { icon: "/brand/icon-ka.svg" },
   openGraph: {
     title: "Kawii Pluss — De todo, para todos",
-    description: "Productos bonitos, prácticos y a buen precio. ¡Pide tu catálogo!",
+    description: "Productos bonitos, prácticos y a buen precio. Compra en nuestra tienda web y pide por WhatsApp.",
     type: "website",
     locale: "es_PE",
   },

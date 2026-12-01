@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -15,7 +16,7 @@ const SURPRISES = [
   { title: "¡Limpieza sin estrés!", cat: "Limpieza", text: "Soluciones prácticas para dejar todo brillando." },
 ];
 
-export default function SurpriseBox({ onCatalog }: { onCatalog: () => void }) {
+export default function SurpriseBox() {
   const mountRef = useRef<HTMLDivElement>(null);
   const openRef = useRef<() => void>(() => {});
   const [result, setResult] = useState<(typeof SURPRISES)[number] | null>(null);
@@ -264,9 +265,9 @@ export default function SurpriseBox({ onCatalog }: { onCatalog: () => void }) {
             <h3 className="font-display mt-2 text-4xl font-bold text-white md:text-5xl">{result.title}</h3>
             <p className="mt-3 max-w-md text-lg text-white/85">{result.text}</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <button onClick={onCatalog} className="btn btn-yellow">
-                Pedir catálogo
-              </button>
+              <Link href="/tienda" className="btn btn-yellow">
+                Ver en la tienda
+              </Link>
               <button onClick={handleOpen} className="btn btn-ghost-light">
                 Abrir otra vez
               </button>

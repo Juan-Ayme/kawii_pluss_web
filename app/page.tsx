@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { CATEGORIES, SITE } from "./site";
 import { Logo, LogoIcon } from "./components/Logo";
-import { CatalogButton, CatalogProvider } from "./components/Catalog";
 import { CategoryIcons, SocialIcons } from "./components/Icons";
 import {
   CursorBlob,
@@ -28,11 +27,13 @@ const Sparkle = ({ className = "" }: { className?: string }) => (
   </svg>
 );
 
+const WHATSAPP = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`¡Hola ${SITE.name}!`)}`;
+
 const MARQUEE = ["Hogar", "Belleza", "Cuidado personal", "Niños", "Limpieza", "Regalos", "Tecnología", "Cocina"];
 
 export default function Home() {
   return (
-    <CatalogProvider>
+    <>
       <RevealObserver />
       <CursorBlob />
 
@@ -51,7 +52,9 @@ export default function Home() {
           </nav>
           {/* En la portada ya está el botón grande: el del header aparece al bajar, así no se repite */}
           <ShowAfterHero>
-            <CatalogButton className="btn btn-orange btn-shine !px-5 !py-2.5 text-sm sm:text-base" />
+            <Link href="/tienda" className="btn btn-orange btn-shine !px-5 !py-2.5 text-sm sm:text-base">
+              Ver tienda
+            </Link>
           </ShowAfterHero>
         </div>
       </StickyHeader>
@@ -68,15 +71,16 @@ export default function Home() {
             <h1 className="sr-only">Kawii Pluss — De todo, para todos</h1>
             <div className="w-full max-w-md sm:w-auto sm:max-w-none">
               <div className="pointer-events-auto flex flex-col gap-3 [animation:fade-up_.7s_ease-out_.6s_both] sm:flex-row sm:justify-center">
-                <CatalogButton className="btn btn-orange btn-shine justify-center text-lg md:!px-8 md:!py-4 md:text-xl">
-                  Pedir catálogo
+                <Link href="/tienda" className="btn btn-orange btn-shine justify-center text-lg md:!px-8 md:!py-4 md:text-xl">
+                  Ver tienda
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M7 17 17 7M8 7h9v9" />
                   </svg>
-                </CatalogButton>
-                <Link href="/tienda" className="btn btn-ghost justify-center text-lg md:!px-8 md:!py-4 md:text-xl">
-                  Ver tienda
                 </Link>
+                <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="btn btn-ghost justify-center text-lg md:!px-8 md:!py-4 md:text-xl">
+                  <SocialIcons.whatsapp className="h-5 w-5" />
+                  Escríbenos
+                </a>
               </div>
             </div>
           </div>
@@ -137,7 +141,7 @@ export default function Home() {
                 const Icon = CategoryIcons[c.id];
                 const dark = c.color !== "#f8a720";
                 return (
-                  <div key={c.id} data-reveal style={{ ["--d" as string]: `${(i % 4) * 90}ms` }}>
+                  <Link key={c.id} href="/tienda" data-reveal style={{ ["--d" as string]: `${(i % 4) * 90}ms` }} className="block">
                     <TiltCard
                       className="cat-card group h-full rounded-[24px] p-5 sm:rounded-[28px] sm:p-7"
                       style={{ background: c.color, color: dark ? "white" : "var(--k-ink)" }}
@@ -149,16 +153,16 @@ export default function Home() {
                         <h3 className="font-display mt-6 text-xl font-bold leading-tight sm:mt-10 sm:text-3xl">{c.name}</h3>
                         <p className="mt-2 text-sm opacity-85 sm:text-base">{c.desc}</p>
                         <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">
-                          Ver en catálogo →
+                          Ver en la tienda →
                         </span>
                       </div>
                     </TiltCard>
-                  </div>
+                  </Link>
                 );
               })}
             </div>
             <div className="mt-12 flex justify-center" data-reveal>
-              <CatalogButton className="btn btn-orange btn-shine text-lg">Quiero el catálogo completo</CatalogButton>
+              <Link href="/tienda" className="btn btn-orange btn-shine text-lg">Ver toda la tienda</Link>
             </div>
           </div>
         </section>
@@ -306,10 +310,10 @@ export default function Home() {
               ¿Listo para descubrir todo lo que tenemos?
             </h2>
             <p className="relative mx-auto mt-4 max-w-xl text-lg text-white/85">
-              Pide nuestro catálogo gratis y recibe las novedades directo en tu WhatsApp.
+              Mira todos nuestros productos con precio en la tienda web y haz tu pedido por WhatsApp.
             </p>
             <div className="relative mt-8 flex justify-center">
-              <CatalogButton className="btn btn-white btn-shine text-xl !px-8 !py-4">Pedir catálogo gratis</CatalogButton>
+              <Link href="/tienda" className="btn btn-white btn-shine text-xl !px-8 !py-4">Ver la tienda</Link>
             </div>
           </div>
         </section>
@@ -350,11 +354,11 @@ export default function Home() {
 
       {/* Botón flotante */}
       <ShowAfterHero className="fixed bottom-5 right-5 z-40 md:hidden">
-        <CatalogButton className="btn btn-orange !p-4 shadow-xl">
+        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="btn btn-orange !p-4 shadow-xl">
           <SocialIcons.whatsapp className="h-6 w-6" />
-          <span className="sr-only">Pedir catálogo</span>
-        </CatalogButton>
+          <span className="sr-only">Escríbenos por WhatsApp</span>
+        </a>
       </ShowAfterHero>
-    </CatalogProvider>
+    </>
   );
 }

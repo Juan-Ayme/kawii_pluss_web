@@ -393,7 +393,7 @@ body {
   }
 }
 
-/* ---------- Diálogo de catálogo ---------- */
+/* ---------- Diálogos de la tienda (carrito y elección rápida) ---------- */
 .catalog-dialog {
   margin: auto;
   width: min(560px, calc(100% - 32px));
@@ -444,32 +444,6 @@ body {
   outline: none;
   border-color: var(--k-orange);
   box-shadow: 0 0 0 4px rgb(255 85 0 / 0.15);
-}
-.radio-pill {
-  position: relative;
-  cursor: pointer;
-}
-.radio-pill input {
-  position: absolute;
-  opacity: 0;
-}
-.radio-pill span {
-  display: block;
-  text-align: center;
-  border-radius: 14px;
-  border: 2px solid rgb(5 5 5 / 0.1);
-  padding: 0.65rem 0.5rem;
-  font-weight: 600;
-  font-size: 0.9rem;
-  transition: all 0.2s;
-}
-.radio-pill input:checked + span {
-  border-color: var(--k-orange);
-  background: var(--k-orange);
-  color: white;
-}
-.radio-pill input:focus-visible + span {
-  outline: 3px solid var(--k-yellow);
 }
 .chip {
   border-radius: 999px;

@@ -2,14 +2,12 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { useCatalog } from "./Catalog";
 
 export const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });
 const SurpriseBoxLazy = dynamic(() => import("./SurpriseBox"), { ssr: false });
 
 export function SurpriseSection() {
-  const { open } = useCatalog();
-  return <SurpriseBoxLazy onCatalog={open} />;
+  return <SurpriseBoxLazy />;
 }
 
 /** Activa las animaciones de aparición de todos los [data-reveal]. */
