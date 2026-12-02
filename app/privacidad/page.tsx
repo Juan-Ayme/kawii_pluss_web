@@ -43,8 +43,14 @@ export default function Privacidad() {
           </li>
           <li>Lo que pides: productos, cantidades y precios.</li>
           <li>
-            Si pides envío: tu departamento, provincia o distrito, dirección, una referencia y la agencia que
-            prefieras, o tu ubicación si eliges usar la de tu celular.
+            Si pides envío: tu departamento, provincia y distrito.
+          </li>
+          <li>
+            Si registras un reclamo o una queja en nuestro{" "}
+            <a href="/libro-de-reclamaciones" className="font-semibold text-k-orange underline underline-offset-4">
+              Libro de Reclamaciones
+            </a>
+            : los datos que pide la hoja (nombre, documento, domicilio, teléfono y, si quieres, tu correo).
           </li>
         </ul>
         <p>
@@ -52,15 +58,15 @@ export default function Privacidad() {
           dato solo lo ve nuestro equipo: la web no muestra a nadie el nombre que corresponde a un DNI.
         </p>
         <p>
-          Tu dirección y tu ubicación solo viajan en tu mensaje de WhatsApp: no las guardamos en nuestro sistema. Tu
-          ubicación se toma solo si tocas «Usar mi ubicación» y das permiso en tu celular. No pedimos datos de pago en
-          la web: eso lo coordinamos contigo por WhatsApp.
+          El destino del envío solo viaja en tu mensaje de WhatsApp: no lo guardamos en nuestro sistema. En la web no
+          pedimos tu dirección ni datos de pago: eso lo coordinamos contigo por WhatsApp.
         </p>
 
         <H2>Para qué los usamos</H2>
         <ul className="list-disc space-y-1 pl-6">
           <li>Registrar y atender tu pedido, y avisarte por WhatsApp cómo va.</li>
           <li>Mostrarte tus puntos y tus pedidos en tu enlace personal, si nos das tu DNI.</li>
+          <li>Atender y responder tu reclamo o queja, como manda el Código de Protección y Defensa del Consumidor.</li>
         </ul>
         <p>No vendemos ni compartimos tus datos para publicidad de terceros.</p>
 
@@ -74,9 +80,10 @@ export default function Privacidad() {
 
         <H2>Cuánto tiempo los guardamos</H2>
         <p>
-          Los pedidos, hasta 2 años desde que los haces. El enlace personal vence a los 90 días y puedes pedirnos que
-          lo anulemos antes. Tu navegador recuerda tu nombre, celular y los datos de envío que escribiste para tu
-          próximo pedido (no tu ubicación); puedes borrarlos
+          Los pedidos, hasta 2 años desde que los haces. Las hojas de reclamación, 2 años como mínimo, porque la
+          ley nos obliga a conservarlas. El enlace personal vence a los 90 días y puedes pedirnos que
+          lo anulemos antes. Tu navegador recuerda tu nombre, celular y el destino de envío que elegiste para tu
+          próximo pedido; puedes borrarlos
           limpiando los datos del sitio en tu navegador.
         </p>
 

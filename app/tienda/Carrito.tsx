@@ -72,7 +72,7 @@ type Cliente = { nombre: string; telefono: string; dni: string; sinDni: boolean;
 const CLAVE_CLIENTE = "kawii-cliente";
 const CLIENTE_VACIO: Cliente = { nombre: "", telefono: "", dni: "", sinDni: false, acepta: false };
 
-type Campo = "nombre" | "dni" | "telefono" | "acepta" | "entrega" | "departamento" | "ciudad" | "direccion";
+type Campo = "nombre" | "dni" | "telefono" | "acepta" | "entrega" | "departamento" | "provincia" | "distrito";
 const AVISOS: Record<Campo, string> = {
   nombre: "Escribe tu nombre para saber a quién atendemos.",
   dni: "Escribe los 8 números de tu DNI.",
@@ -80,8 +80,8 @@ const AVISOS: Record<Campo, string> = {
   acepta: "Para enviar tu pedido, marca esta casilla.",
   entrega: "Elige cómo quieres recibir tu pedido.",
   departamento: "Elige el departamento.",
-  ciudad: "Escribe tu provincia o distrito.",
-  direccion: "Escribe tu dirección o usa tu ubicación.",
+  provincia: "Elige la provincia.",
+  distrito: "Elige el distrito.",
 };
 
 function Papelera() {
@@ -369,7 +369,7 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                   <Falta campo="telefono" texto={faltan.telefono} />
                 </label>
                 <CamposEntrega valor={entrega} onCambio={setEntrega}
-                  avisos={{ entrega: faltan.entrega, departamento: faltan.departamento, ciudad: faltan.ciudad, direccion: faltan.direccion }} limpiar={quitar} />
+                  avisos={{ entrega: faltan.entrega, departamento: faltan.departamento, provincia: faltan.provincia, distrito: faltan.distrito }} limpiar={quitar} />
                 <div>
                   <label className={`flex items-start gap-2 rounded-2xl text-sm transition-colors ${faltan.acepta ? "-m-2 bg-red-50 p-2 ring-2 ring-red-300" : ""}`}>
                     <input name="acepta" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-k-orange" checked={cliente.acepta}

@@ -437,54 +437,6 @@ button.agregar:active {
   font-size: 1.1rem;
   font-variant-numeric: tabular-nums;
 }
-/* Entrega: dos tarjetas para elegir y el botón de ubicación */
-.entrega-opcion {
-  display: grid;
-  gap: 0.15rem;
-  border: 2px solid color-mix(in srgb, var(--k-ink) 12%, transparent);
-  border-radius: 1rem;
-  background: #fff;
-  padding: 0.7rem 0.85rem;
-  cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s;
-}
-@media (hover: hover) {
-  .entrega-opcion:hover {
-    border-color: color-mix(in srgb, var(--k-orange) 50%, transparent);
-  }
-}
-.entrega-opcion.elegida {
-  border-color: var(--k-orange);
-  background: color-mix(in srgb, var(--k-orange) 8%, #fff);
-}
-.entrega-opcion:has(input:focus-visible) {
-  outline: 3px solid var(--k-orange);
-  outline-offset: 2px;
-}
-.btn-ubicacion {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 999px;
-  border: 2px solid var(--k-orange);
-  background: #fff;
-  padding: 0.65rem 1rem;
-  font-weight: 700;
-  color: var(--k-orange);
-  transition: background-color 0.15s;
-}
-@media (hover: hover) {
-  .btn-ubicacion:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--k-orange) 8%, #fff);
-  }
-}
-.btn-ubicacion:disabled {
-  opacity: 0.7;
-  cursor: progress;
-}
-
 /* Cantidad que se puede escribir: se ve como el número, se nota al tocarla */
 .num-cantidad {
   width: 2.8rem;
@@ -533,23 +485,3 @@ button.agregar:active {
   }
 }
 
-/* Datos del cliente en el carrito */
-.campo {
-  display: block;
-  width: 100%;
-  margin-top: 0.25rem;
-  border-radius: 0.9rem;
-  border: 2px solid color-mix(in srgb, var(--k-ink) 12%, transparent);
-  background: #fff;
-  padding: 0.6rem 0.85rem;
-  font-weight: 500;
-  font-size: 1rem; /* 16px: iOS no hace zoom al escribir */
-}
-.campo:focus-visible {
-  outline: none;
-  border-color: var(--k-orange);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-orange) 25%, transparent);
-}
-.campo:user-invalid {
-  border-color: #b91c1c;
-}

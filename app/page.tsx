@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CATEGORIES, SITE } from "./site";
 import { Logo, LogoIcon } from "./components/Logo";
 import { CategoryIcons, SocialIcons } from "./components/Icons";
+import { PieLegal } from "./components/PieLegal";
 import {
   CursorBlob,
   HeroScene,
@@ -346,8 +347,11 @@ export default function Home() {
             })}
           </div>
         </div>
-        <div className="mx-auto mt-12 flex max-w-7xl flex-col justify-between gap-2 border-t border-white/10 pt-6 text-sm text-white/50 sm:flex-row">
-          <p>© Kawii Pluss. Todos los derechos reservados.</p>
+        <div className="mx-auto mt-12 max-w-7xl border-t border-white/10 pt-6">
+          <PieLegal oscuro />
+        </div>
+        <div className="mx-auto mt-6 flex max-w-7xl flex-col justify-between gap-2 text-sm text-white/50 sm:flex-row">
+          <p>© {SITE.name}. Todos los derechos reservados.</p>
           <p>{SITE.slogan} ✦</p>
         </div>
       </footer>

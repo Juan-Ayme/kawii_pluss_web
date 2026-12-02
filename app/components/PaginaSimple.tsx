@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { StickyHeader } from "./Interactive";
 import { Logo } from "./Logo";
+import { PieSimple } from "./PieLegal";
 
-/** Cabecera y ancho de lectura para páginas de texto (privacidad, mi cuenta). */
+/** Cabecera y ancho de lectura para páginas de texto (privacidad, mi cuenta, libro de reclamaciones). */
 export function PaginaSimple({ children }: { children: React.ReactNode }) {
   return (
     <>
@@ -15,6 +16,7 @@ export function PaginaSimple({ children }: { children: React.ReactNode }) {
         </div>
       </StickyHeader>
       <main className="mx-auto min-h-[100svh] max-w-3xl px-4 pb-24 pt-28 sm:px-6 md:pt-36">{children}</main>
+      <PieSimple />
     </>
   );
 }

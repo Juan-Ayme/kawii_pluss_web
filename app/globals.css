@@ -548,3 +548,61 @@ body {
     rotate: 4deg;
   }
 }
+
+/* Campos de formulario (carrito, libro de reclamaciones) */
+.campo {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  border-radius: 0.9rem;
+  border: 2px solid color-mix(in srgb, var(--k-ink) 12%, transparent);
+  background: #fff;
+  padding: 0.6rem 0.85rem;
+  font-weight: 500;
+  font-size: 1rem; /* 16px: iOS no hace zoom al escribir */
+}
+.campo:focus-visible {
+  outline: none;
+  border-color: var(--k-orange);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-orange) 25%, transparent);
+}
+.campo:user-invalid {
+  border-color: #b91c1c;
+}
+/* Opción para elegir (tarjeta con radio oculto) */
+.entrega-opcion {
+  display: grid;
+  gap: 0.15rem;
+  border: 2px solid color-mix(in srgb, var(--k-ink) 12%, transparent);
+  border-radius: 1rem;
+  background: #fff;
+  padding: 0.7rem 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+@media (hover: hover) {
+  .entrega-opcion:hover {
+    border-color: color-mix(in srgb, var(--k-orange) 50%, transparent);
+  }
+}
+.entrega-opcion.elegida {
+  border-color: var(--k-orange);
+  background: color-mix(in srgb, var(--k-orange) 8%, #fff);
+}
+.entrega-opcion:has(input:focus-visible) {
+  outline: 3px solid var(--k-orange);
+  outline-offset: 2px;
+}
+
+/* Al imprimir (constancia del libro de reclamaciones): solo el contenido, sin cabecera ni fondo */
+@media print {
+  .site-header {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  main {
+    padding-top: 0 !important;
+  }
+}
