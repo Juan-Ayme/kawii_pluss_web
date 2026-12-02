@@ -6,8 +6,6 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
-  // La tienda espera a que Render (plan gratis) despierte al publicar: hasta 2 × 60 s por página.
-  staticPageGenerationTimeout: 150,
   partialPrefetching: true,
   turbopack: {
     rules: {
