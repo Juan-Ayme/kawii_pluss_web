@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { CATEGORIES } from "../site";
+import { crearRenderer, hayWebgl } from "./webgl";
 
 const SURPRISES = [
   { title: "¡Algo para tu hogar!", cat: "Hogar", text: "Organizadores y deco que transforman cualquier rincón." },
@@ -21,13 +22,14 @@ export default function SurpriseBox() {
   const openRef = useRef<() => void>(() => {});
   const [result, setResult] = useState<(typeof SURPRISES)[number] | null>(null);
   const [opening, setOpening] = useState(false);
+  const [webgl] = useState(hayWebgl);
 
   useEffect(() => {
     const mount = mountRef.current;
-    if (!mount) return;
+    if (!mount || !webgl) return;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const renderer = crearRenderer();
+    if (!renderer) return;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.domElement.style.cssText = "display:block;width:100%;height:100%";
@@ -223,7 +225,7 @@ export default function SurpriseBox() {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [webgl]);
 
   const handleOpen = () => {
     if (opening) return;
@@ -251,7 +253,9 @@ export default function SurpriseBox() {
           tabIndex={0}
           onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && handleOpen()}
           aria-label={result ? "Cerrar la caja sorpresa" : "Abrir la caja sorpresa"}
-        />
+        >
+          {!webgl && <CajaPlana abierta={!!result} sacudiendo={opening} />}
+        </div>
         {!result && (
           <span className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-[var(--k-orange)] shadow-md animate-bounce">
             {opening ? "Abriendo…" : "¡Tócala para abrirla!"}
@@ -287,5 +291,20 @@ export default function SurpriseBox() {
         )}
       </div>
     </div>
+  );
+}
+
+/** Caja dibujada para equipos sin 3D: se sacude al tocarla y levanta la tapa al abrirse. */
+function CajaPlana({ abierta, sacudiendo }: { abierta: boolean; sacudiendo: boolean }) {
+  return (
+    <svg viewBox="0 0 200 200" className={`h-full w-full ${sacudiendo ? "caja-sacude" : ""}`} aria-hidden="true">
+      <rect x="40" y="88" width="120" height="92" rx="12" fill="#ff5500" />
+      <rect x="91" y="88" width="18" height="92" fill="#f8a720" />
+      <g className="caja-tapa" style={{ transform: abierta ? "translate(34px, -46px) rotate(24deg)" : "none" }}>
+        <rect x="30" y="64" width="140" height="30" rx="10" fill="#ff5500" />
+        <rect x="91" y="64" width="18" height="30" fill="#f8a720" />
+        <path d="M100 64 C 78 34, 58 50, 76 62 Z M100 64 C 122 34, 142 50, 124 62 Z" fill="#f8a720" />
+      </g>
+    </svg>
   );
 }

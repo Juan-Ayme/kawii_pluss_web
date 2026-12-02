@@ -262,7 +262,7 @@ export default function Home() {
                 Novedades, ofertas y productos nuevos cada semana en nuestras redes.
               </p>
             </div>
-            <div className="mt-14 grid gap-5 md:grid-cols-3">
+            <div className="mx-auto mt-14 grid max-w-4xl gap-5 md:grid-cols-2">
               {SITE.social.map((s, i) => {
                 const Icon = SocialIcons[s.id];
                 return (

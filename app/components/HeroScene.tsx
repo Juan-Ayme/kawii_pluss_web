@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { ICON_LETTERS, ICON_SMILE, ICON_VIEWBOX } from "./logo-paths";
+import { LogoIcon } from "./Logo";
+import { crearRenderer, hayWebgl } from "./webgl";
 
 const ORANGE = 0xff5500;
 const YELLOW = 0xf8a720;
@@ -79,14 +81,16 @@ function buildKaIcon(material: THREE.Material, smileMat: THREE.Material) {
 
 export default function HeroScene() {
   const mountRef = useRef<HTMLDivElement>(null);
+  // Solo corre en el navegador (se carga con ssr: false), así que puede mirar WebGL al iniciar
+  const [webgl] = useState(hayWebgl);
 
   useEffect(() => {
     const mount = mountRef.current;
-    if (!mount) return;
+    if (!mount || !webgl) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const renderer = crearRenderer();
+    if (!renderer) return;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -419,7 +423,16 @@ export default function HeroScene() {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [webgl]);
+
+  if (!webgl) {
+    // Sin 3D: el "ka" plano en el mismo lugar, para que la portada no quede vacía
+    return (
+      <div className="absolute inset-0 grid place-items-center pb-[16svh]" aria-hidden="true">
+        <LogoIcon animated className="h-auto w-[min(62vw,24rem)] drop-shadow-[0_18px_24px_rgb(255_85_0_/_0.25)]" />
+      </div>
+    );
+  }
 
   return <div ref={mountRef} className="absolute inset-0" aria-hidden="true" />;
 }

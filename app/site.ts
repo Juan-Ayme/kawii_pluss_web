@@ -8,17 +8,9 @@ export const SITE = {
     {
       id: "tiktok",
       label: "TikTok",
-      handle: "@kawii.pluss",
-      url: "https://www.tiktok.com/@kawii.pluss",
+      handle: "@kawii.pluss.ayacucho1",
+      url: "https://www.tiktok.com/@kawii.pluss.ayacucho1",
       color: "#050505",
-    },
-    {
-      // Verificar el usuario exacto de Instagram
-      id: "instagram",
-      label: "Instagram",
-      handle: "@kawii.pluss",
-      url: "https://www.instagram.com/kawii.pluss",
-      color: "#ff5500",
     },
     {
       // Verificar la página exacta de Facebook

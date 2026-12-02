@@ -10,9 +10,11 @@
     transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.3s;
 }
-.producto:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 26px 44px -26px rgb(255 85 0 / 0.5);
+@media (hover: hover) {
+  .producto:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 26px 44px -26px rgb(255 85 0 / 0.5);
+  }
 }
 .producto-foto {
   aspect-ratio: 1;
@@ -27,8 +29,10 @@
   padding: 6%;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.producto:hover .producto-foto img {
-  transform: scale(1.06);
+@media (hover: hover) {
+  .producto:hover .producto-foto img {
+    transform: scale(1.06);
+  }
 }
 .producto a:focus-visible,
 .miniatura:focus-visible,
@@ -109,8 +113,10 @@
   font-weight: 700;
   transition: background-color 0.15s;
 }
-.contador button:hover:not(:disabled) {
-  background: #fff;
+@media (hover: hover) {
+  .contador button:hover:not(:disabled) {
+    background: #fff;
+  }
 }
 .contador button:disabled {
   opacity: 0.3;
@@ -126,9 +132,11 @@
   color: #dc2626;
   transition: background-color 0.15s, color 0.15s;
 }
-.quitar:hover {
-  background: #dc2626;
-  color: #fff;
+@media (hover: hover) {
+  .quitar:hover {
+    background: #dc2626;
+    color: #fff;
+  }
 }
 .vaciar {
   display: inline-flex;
@@ -141,8 +149,10 @@
   color: #dc2626;
   transition: background-color 0.15s;
 }
-.vaciar:hover {
-  background: #fef2f2;
+@media (hover: hover) {
+  .vaciar:hover {
+    background: #fef2f2;
+  }
 }
 .contador button:focus-visible,
 .quitar:focus-visible,
@@ -264,8 +274,10 @@
 button.bloque[aria-pressed="true"]:not(.bloque-activo) {
   border-color: var(--k-orange);
 }
-button.bloque:hover {
-  border-color: var(--k-green);
+@media (hover: hover) {
+  button.bloque:hover {
+    border-color: var(--k-green);
+  }
 }
 button.bloque:focus-visible {
   outline: 3px solid var(--k-orange);
@@ -352,8 +364,10 @@ button.bloque:focus-visible {
   font-weight: 700;
   transition: background 0.2s;
 }
-button.agregar:hover {
-  background: #e64c00;
+@media (hover: hover) {
+  button.agregar:hover {
+    background: #e64c00;
+  }
 }
 button.agregar:active {
   transform: scale(0.98);
@@ -406,8 +420,10 @@ button.agregar:active {
   cursor: pointer;
   transition: border-color 0.15s, background-color 0.15s;
 }
-.entrega-opcion:hover {
-  border-color: color-mix(in srgb, var(--k-orange) 50%, transparent);
+@media (hover: hover) {
+  .entrega-opcion:hover {
+    border-color: color-mix(in srgb, var(--k-orange) 50%, transparent);
+  }
 }
 .entrega-opcion.elegida {
   border-color: var(--k-orange);
@@ -431,8 +447,10 @@ button.agregar:active {
   color: var(--k-orange);
   transition: background-color 0.15s;
 }
-.btn-ubicacion:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--k-orange) 8%, #fff);
+@media (hover: hover) {
+  .btn-ubicacion:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--k-orange) 8%, #fff);
+  }
 }
 .btn-ubicacion:disabled {
   opacity: 0.7;
@@ -455,8 +473,10 @@ button.agregar:active {
   padding: 0.25rem 0;
   cursor: text;
 }
-.num-cantidad:hover {
-  background: color-mix(in srgb, #fff 55%, transparent);
+@media (hover: hover) {
+  .num-cantidad:hover {
+    background: color-mix(in srgb, #fff 55%, transparent);
+  }
 }
 .num-cantidad:focus-visible,
 .num-cantidad:focus {

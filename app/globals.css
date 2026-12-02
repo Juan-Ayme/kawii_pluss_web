@@ -55,8 +55,10 @@ body {
     background 0.25s;
   will-change: transform;
 }
-.btn:hover {
-  transform: translateY(-3px) scale(1.03);
+@media (hover: hover) {
+  .btn:hover {
+    transform: translateY(-3px) scale(1.03);
+  }
 }
 .btn:active {
   transform: translateY(0) scale(0.97);
@@ -70,8 +72,10 @@ body {
   color: white;
   box-shadow: 0 6px 0 #c94300, 0 14px 30px -10px rgb(255 85 0 / 0.6);
 }
-.btn-orange:hover {
-  box-shadow: 0 9px 0 #c94300, 0 20px 36px -10px rgb(255 85 0 / 0.65);
+@media (hover: hover) {
+  .btn-orange:hover {
+    box-shadow: 0 9px 0 #c94300, 0 20px 36px -10px rgb(255 85 0 / 0.65);
+  }
 }
 .btn-yellow {
   background: var(--k-yellow);
@@ -88,17 +92,21 @@ body {
   color: var(--k-ink);
   border: 2px solid rgb(5 5 5 / 0.1);
 }
-.btn-ghost:hover {
-  border-color: var(--k-orange);
-  color: var(--k-orange);
+@media (hover: hover) {
+  .btn-ghost:hover {
+    border-color: var(--k-orange);
+    color: var(--k-orange);
+  }
 }
 .btn-ghost-light {
   border: 2px solid rgb(255 255 255 / 0.5);
   color: white;
 }
-.btn-ghost-light:hover {
-  background: white;
-  color: var(--k-green);
+@media (hover: hover) {
+  .btn-ghost-light:hover {
+    background: white;
+    color: var(--k-green);
+  }
 }
 
 /* Brillo que recorre el botón principal */
@@ -158,8 +166,10 @@ body {
   transform: scaleX(0);
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.nav-link:hover::after {
-  transform: scaleX(1);
+@media (hover: hover) {
+  .nav-link:hover::after {
+    transform: scaleX(1);
+  }
 }
 
 /* ---------- Logo animado ---------- */
@@ -179,9 +189,11 @@ body {
 .logo-anim .logo-tag {
   animation: fade-up 0.7s ease-out 1.25s both;
 }
-.logo-anim:hover .logo-letter {
-  animation: letter-wave 0.6s ease-in-out both;
-  animation-delay: calc(var(--i) * 45ms);
+@media (hover: hover) {
+  .logo-anim:hover .logo-letter {
+    animation: letter-wave 0.6s ease-in-out both;
+    animation-delay: calc(var(--i) * 45ms);
+  }
 }
 @keyframes letter-pop {
   0% {
@@ -256,8 +268,10 @@ body {
 .marquee.reverse .marquee-track {
   animation-direction: reverse;
 }
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
+@media (hover: hover) {
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
 }
 @keyframes marquee {
   to {
@@ -334,11 +348,15 @@ body {
   transition: opacity 0.3s;
   pointer-events: none;
 }
-.tilt:hover::before {
-  opacity: 1;
+@media (hover: hover) {
+  .tilt:hover::before {
+    opacity: 1;
+  }
 }
-.tilt:hover {
-  box-shadow: 0 30px 50px -25px rgb(0 0 0 / 0.35);
+@media (hover: hover) {
+  .tilt:hover {
+    box-shadow: 0 30px 50px -25px rgb(0 0 0 / 0.35);
+  }
 }
 .tilt .pop {
   transform: translateZ(40px);
@@ -346,8 +364,10 @@ body {
 .cat-card .cat-icon {
   transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.cat-card:hover .cat-icon {
-  transform: translateZ(60px) rotate(-10deg) scale(1.15);
+@media (hover: hover) {
+  .cat-card:hover .cat-icon {
+    transform: translateZ(60px) rotate(-10deg) scale(1.15);
+  }
 }
 
 /* ---------- Formas decorativas del manual ---------- */
@@ -376,8 +396,10 @@ body {
 .pattern-cell {
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.pattern-cell:hover {
-  transform: scale(1.35) rotate(-12deg);
+@media (hover: hover) {
+  .pattern-cell:hover {
+    transform: scale(1.35) rotate(-12deg);
+  }
 }
 .pct {
   animation: pct-pulse 2.6s ease-in-out infinite;
@@ -453,8 +475,10 @@ body {
   font-weight: 600;
   transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.chip:hover {
-  border-color: var(--k-yellow);
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--k-yellow);
+  }
 }
 .chip[aria-pressed="true"] {
   background: var(--k-yellow);
@@ -485,8 +509,10 @@ body {
 .social-card .social-arrow {
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.social-card:hover .social-arrow {
-  transform: translate(6px, -6px) rotate(-8deg) scale(1.1);
+@media (hover: hover) {
+  .social-card:hover .social-arrow {
+    transform: translate(6px, -6px) rotate(-8deg) scale(1.1);
+  }
 }
 
 
@@ -502,5 +528,23 @@ body {
   [data-reveal] {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Caja sorpresa sin 3D (equipos sin WebGL) */
+.caja-tapa {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.caja-sacude {
+  animation: caja-sacude 0.45s ease-in-out 2;
+}
+@keyframes caja-sacude {
+  25% {
+    rotate: -4deg;
+  }
+  75% {
+    rotate: 4deg;
   }
 }
