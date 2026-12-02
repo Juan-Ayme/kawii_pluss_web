@@ -45,6 +45,7 @@ export default function Privacidad() {
           <li>
             Si pides envío: tu departamento, provincia y distrito.
           </li>
+          {/* LIBRO DE RECLAMACIONES OCULTO (ver app/components/PieLegal.tsx)
           <li>
             Si registras un reclamo o una queja en nuestro{" "}
             <a href="/libro-de-reclamaciones" className="font-semibold text-k-orange underline underline-offset-4">
@@ -52,6 +53,7 @@ export default function Privacidad() {
             </a>
             : los datos que pide la hoja (nombre, documento, domicilio, teléfono y, si quieres, tu correo).
           </li>
+          */}
         </ul>
         <p>
           Con tu DNI buscamos tu ficha de cliente en nuestro sistema de ventas para atender tu pedido y tus puntos. Ese
@@ -66,7 +68,9 @@ export default function Privacidad() {
         <ul className="list-disc space-y-1 pl-6">
           <li>Registrar y atender tu pedido, y avisarte por WhatsApp cómo va.</li>
           <li>Mostrarte tus puntos y tus pedidos en tu enlace personal, si nos das tu DNI.</li>
+          {/* LIBRO DE RECLAMACIONES OCULTO
           <li>Atender y responder tu reclamo o queja, como manda el Código de Protección y Defensa del Consumidor.</li>
+          */}
         </ul>
         <p>No vendemos ni compartimos tus datos para publicidad de terceros.</p>
 
@@ -80,8 +84,9 @@ export default function Privacidad() {
 
         <H2>Cuánto tiempo los guardamos</H2>
         <p>
-          Los pedidos, hasta 2 años desde que los haces. Las hojas de reclamación, 2 años como mínimo, porque la
-          ley nos obliga a conservarlas. El enlace personal vence a los 90 días y puedes pedirnos que
+          Los pedidos, hasta 2 años desde que los haces.{" "}
+          {/* LIBRO DE RECLAMACIONES OCULTO: Las hojas de reclamación, 2 años como mínimo, porque la ley nos obliga a conservarlas. */}
+          El enlace personal vence a los 90 días y puedes pedirnos que
           lo anulemos antes. Tu navegador recuerda tu nombre, celular y el destino de envío que elegiste para tu
           próximo pedido; puedes borrarlos
           limpiando los datos del sitio en tu navegador.

@@ -24,6 +24,8 @@ export function PieLegal({ oscuro = false }: { oscuro?: boolean }) {
         {LEGAL.razonSocial} · RUC {LEGAL.ruc}
       </p>
       <nav aria-label="Información legal" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        {/* LIBRO DE RECLAMACIONES OCULTO (2026-12-02). Para mostrarlo: descomentar este enlace, los textos de
+            app/privacidad/page.tsx y quitar el notFound() de app/libro-de-reclamaciones/page.tsx.
         <Link
           href="/libro-de-reclamaciones"
           className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-semibold ${
@@ -33,6 +35,7 @@ export function PieLegal({ oscuro = false }: { oscuro?: boolean }) {
           <IconoLibro className="h-4 w-4" />
           Libro de Reclamaciones
         </Link>
+        */}
         <Link href="/privacidad" className={`underline-offset-4 hover:underline ${enlace}`}>
           Política de privacidad
         </Link>

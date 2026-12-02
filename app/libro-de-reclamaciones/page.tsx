@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { PaginaSimple } from "../components/PaginaSimple";
 import { IconoLibro } from "../components/PieLegal";
 import { LEGAL } from "../site";
@@ -12,6 +13,9 @@ export const metadata: Metadata = {
 // Libro de Reclamaciones virtual (Código de Protección y Defensa del Consumidor, Ley 29571, y su reglamento).
 // La hoja se numera y guarda en el sistema (POST /public/tienda/reclamos); el equipo la responde desde el panel.
 export default function LibroDeReclamaciones() {
+  // OCULTO (2026-12-02): la página responde «no encontrada». Para mostrarla, borrar esta línea
+  // y descomentar el enlace en app/components/PieLegal.tsx.
+  notFound();
   return (
     <PaginaSimple>
       <div className="print:hidden">
