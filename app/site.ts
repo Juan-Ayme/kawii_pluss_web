@@ -24,14 +24,14 @@ export const SITE = {
 } as const;
 
 export const CATEGORIES = [
-  { id: "hogar", name: "Hogar", desc: "Organizadores, deco y todo para un hogar bonito.", color: "#ff5500" },
+  { id: "hogar", name: "Hogar", desc: "Organizadores, adornos y todo para una casa bonita.", color: "#ff5500" },
   { id: "belleza", name: "Belleza", desc: "Maquillaje, accesorios y caprichos lindos.", color: "#f8a720" },
   { id: "cuidado", name: "Cuidado personal", desc: "Lo práctico para tu día a día.", color: "#31603d" },
   { id: "ninos", name: "Niños", desc: "Juguetes y cositas que sacan sonrisas.", color: "#ff5500" },
   { id: "limpieza", name: "Limpieza", desc: "Soluciones que hacen la vida más fácil.", color: "#31603d" },
   { id: "regalos", name: "Regalos", desc: "El detalle perfecto a buen precio.", color: "#f8a720" },
-  { id: "tecno", name: "Tecnología", desc: "Gadgets y accesorios útiles y modernos.", color: "#050505" },
-  { id: "cocina", name: "Cocina", desc: "Utensilios y mini electrodomésticos.", color: "#ff5500" },
+  { id: "tecno", name: "Tecnología", desc: "Aparatos y accesorios útiles y modernos.", color: "#050505" },
+  { id: "cocina", name: "Cocina", desc: "Utensilios y pequeños electrodomésticos.", color: "#ff5500" },
 ] as const;
 
 // Datos legales para la política de privacidad (Ley 29733), según la ficha RUC de SUNAT.

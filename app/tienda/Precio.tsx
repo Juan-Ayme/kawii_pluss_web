@@ -13,8 +13,8 @@ type Props = {
 };
 
 /**
- * Sin descuento, el precio solo. Con descuento, dos bloques: "1 u." y "3+ u.". Se resalta el que
- * corresponde a lo que ya lleva en el carrito; mientras suma, el segundo muestra el avance ("2/3").
+ * Sin descuento, el precio solo. Con descuento, dos bloques: "1 unidad" y "Desde 3". Se resalta el que
+ * corresponde a lo que ya lleva en el carrito; mientras suma, el segundo dice cuántas faltan ("Falta 1").
  */
 export function Precio({ variantes, grande = false, porAgregar = 0, onElegir }: Props) {
   const { unidadesDe } = useTienda();
@@ -42,10 +42,11 @@ export function Precio({ variantes, grande = false, porAgregar = 0, onElegir }: 
   const baja = Math.round((1 - mejor.precio / mejor.normal) * 100);
   // El avance se muestra con una única variante; en la ficha, la primera unidad aún no es avance.
   const avance = variantes.length === 1 && !activo && mejor.lleva > (porAgregar ? 1 : 0);
+  const faltan = mejor.desde - mejor.lleva;
 
   const normal = (
     <>
-      <span className="bloque-cantidad">{varios ? "1 u. desde" : "1 u."}</span>
+      <span className="bloque-cantidad">{varios ? "1 unidad desde" : "1 unidad"}</span>
       <span className="bloque-precio">{activo ? <s>{soles(min)}</s> : soles(min)}</span>
     </>
   );
@@ -54,15 +55,18 @@ export function Precio({ variantes, grande = false, porAgregar = 0, onElegir }: 
       <span className="bloque-cantidad">
         {avance ? (
           <>
-            <span aria-hidden="true">{`${mejor.lleva}/${mejor.desde}`}</span>
+            <span aria-hidden="true">{faltan === 1 ? "Falta 1" : `Faltan ${faltan}`}</span>
             <span className="sr-only">{`Llevas ${mejor.lleva} de ${mejor.desde}`}</span>
           </>
         ) : (
-          `${mejor.desde}+ u.`
+          `Desde ${mejor.desde}`
         )}
       </span>
       <span className="bloque-precio">{soles(mejor.precio)}</span>
-      {baja > 0 && <span className="bloque-baja">-{baja}%</span>}
+      <span className="bloque-marcas">
+        <span className="bloque-mayorista">Mayorista</span>
+        {baja > 0 && <span className="bloque-baja">-{baja}%</span>}
+      </span>
     </>
   );
   const claseNormal = `bloque ${activo ? "bloque-apagado" : ""}`;

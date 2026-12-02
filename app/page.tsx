@@ -107,7 +107,7 @@ export default function Home() {
           <div className="marquee reverse mt-3 opacity-90">
             {[0, 1].map((k) => (
               <div key={k} className="marquee-track items-center text-lg font-semibold sm:text-xl" aria-hidden="true">
-                {["De todo, para todos", "Precios que te hacen sonreír", "¡Cada visita sorprende!", "Bonito · Práctico · Accesible"].map((m) => (
+                {["De todo, para todos", "Precios que te hacen sonreír", "¡Cada visita sorprende!", "Bonito · Útil · A buen precio"].map((m) => (
                   <span key={m} className="flex items-center gap-10 whitespace-nowrap">
                     {m}
                     <Stripes className="scale-75 text-[var(--k-cream)]" />
@@ -132,7 +132,7 @@ export default function Home() {
                 </h2>
               </div>
               <p data-reveal style={{ ["--d" as string]: "120ms" }} className="max-w-sm text-lg text-[var(--k-ink)]/70">
-                Importamos una gran variedad de productos para que encuentres todo en un solo lugar, sin complicaciones.
+                Traemos muchísimos productos para que encuentres todo en un solo lugar, sin dar vueltas.
               </p>
             </div>
 
@@ -173,8 +173,8 @@ export default function Home() {
             <div data-reveal>
               <p className="font-semibold uppercase tracking-[0.2em] text-[var(--k-green)]">Nuestro propósito</p>
               <h2 className="font-display mt-4 text-4xl font-bold leading-tight md:text-6xl">
-                Llenar de <span className="text-[var(--k-orange)]">alegría</span> y{" "}
-                <span className="text-[var(--k-green)]">practicidad</span> cada rincón del hogar.
+                Llenar de <span className="text-[var(--k-orange)]">alegría</span> cada rincón de tu casa y hacerte la vida
+                más <span className="text-[var(--k-green)]">fácil</span>.
               </h2>
               <blockquote className="relative mt-10 rounded-[28px] bg-white p-8 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.4)]">
                 <span className="font-display absolute -top-8 left-6 text-8xl leading-none text-[var(--k-orange)]" aria-hidden="true">
@@ -191,8 +191,8 @@ export default function Home() {
 
             <div className="grid gap-5 sm:grid-cols-2">
               {[
-                { t: "Misión", d: "Ofrecer una experiencia de compra divertida, cercana y práctica, con productos accesibles, lindos y funcionales.", bg: "var(--k-orange)", fg: "white", span: "sm:col-span-2" },
-                { t: "Visión", d: "Ser la tienda multiproducto preferida por las familias: moderna, cálida y con de todo a buen precio.", bg: "var(--k-green)", fg: "white" },
+                { t: "Lo que hacemos", d: "Que comprar con nosotros sea fácil y divertido, con productos lindos, útiles y a buen precio.", bg: "var(--k-orange)", fg: "white", span: "sm:col-span-2" },
+                { t: "Lo que soñamos", d: "Ser la tienda favorita de las familias: moderna, cálida y con de todo a buen precio.", bg: "var(--k-green)", fg: "white" },
                 { t: "Para todos", d: "Desde quien entra por curiosidad hasta quien viene con algo en mente.", bg: "white", fg: "var(--k-ink)" },
               ].map((b, i) => (
                 <div key={b.t} data-reveal style={{ ["--d" as string]: `${i * 120}ms` }} className={b.span}>
@@ -205,7 +205,7 @@ export default function Home() {
                 </div>
               ))}
               <div data-reveal style={{ ["--d" as string]: "360ms" }} className="flex flex-wrap gap-2 sm:col-span-2">
-                {["Cercana", "Divertida", "Accesible", "Moderna"].map((v, i) => (
+                {["Cercana", "Divertida", "Económica", "Moderna"].map((v, i) => (
                   <span
                     key={v}
                     className="rounded-full border-2 border-[var(--k-ink)]/10 bg-white px-5 py-2 font-semibold transition-transform hover:-rotate-3 hover:scale-110"
@@ -325,7 +325,7 @@ export default function Home() {
           <div>
             <Logo className="h-auto w-64" color="var(--k-orange)" taglineColor="var(--k-yellow)" />
             <p className="mt-4 max-w-xs text-white/60">
-              Importadora y tienda multiproducto para el hogar y la familia.
+              Importamos de todo para tu casa y tu familia.
             </p>
           </div>
           <div className="flex gap-3">

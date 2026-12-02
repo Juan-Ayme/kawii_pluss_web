@@ -141,7 +141,7 @@ export function CamposEntrega({ valor: e, onCambio, avisos, limpiar }: Props) {
       <legend className="mb-1.5 text-sm font-semibold">¿Cómo lo recibes?</legend>
       <div className="grid grid-cols-2 gap-2">
         {opcion("recojo", "Recojo en tienda", "Sin costo de envío")}
-        {opcion("envio", "Envío a todo el Perú", "Costo por WhatsApp")}
+        {opcion("envio", "Envío a todo el Perú", "Te avisamos el costo")}
       </div>
       <Falta campo="entrega" texto={avisos.entrega} />
 

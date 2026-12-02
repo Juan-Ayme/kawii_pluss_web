@@ -12,8 +12,8 @@ const SURPRISES = [
   { title: "¡Un capricho de belleza!", cat: "Belleza", text: "Accesorios y maquillaje lindos a precios que no asustan." },
   { title: "¡Diversión para los peques!", cat: "Niños", text: "Juguetes que sacan sonrisas en toda la familia." },
   { title: "¡El regalo perfecto!", cat: "Regalos", text: "Detalles bonitos para sorprender a quien quieras." },
-  { title: "¡Un gadget útil!", cat: "Tecnología", text: "Accesorios modernos que hacen tu día más fácil." },
-  { title: "¡Magia en la cocina!", cat: "Cocina", text: "Utensilios y mini electrodomésticos prácticos." },
+  { title: "¡Un aparato útil!", cat: "Tecnología", text: "Accesorios modernos que hacen tu día más fácil." },
+  { title: "¡Magia en la cocina!", cat: "Cocina", text: "Utensilios y pequeños electrodomésticos que te ayudan." },
   { title: "¡Limpieza sin estrés!", cat: "Limpieza", text: "Soluciones prácticas para dejar todo brillando." },
 ];
 

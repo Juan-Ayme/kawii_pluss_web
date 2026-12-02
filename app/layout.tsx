@@ -18,7 +18,7 @@ const fredoka = Fredoka({
 export const metadata: Metadata = {
   title: "Kawii Pluss — De todo, para todos",
   description:
-    "Kawii Pluss: importadora y tienda multiproducto. Hogar, belleza, cuidado personal, niños, limpieza, regalos y mucho más, a precios que te hacen sonreír.",
+    "Kawii Pluss: importamos de todo para tu casa y tu familia. Hogar, belleza, cuidado personal, niños, limpieza, regalos y mucho más, a precios que te hacen sonreír.",
   icons: { icon: "/brand/icon-ka.svg" },
   openGraph: {
     title: "Kawii Pluss — De todo, para todos",

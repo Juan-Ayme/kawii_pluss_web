@@ -25,7 +25,7 @@ export function Comprador({ p, iv, onVariante, foto, despues }: Props) {
   return (
     <>
       <Precio variantes={[v]} grande porAgregar={cantidad} onElegir={setCantidad} />
-      <p className="mt-1 text-sm text-k-ink/60">{v.sku && `${v.sku} · `}IGV incluido</p>
+      <p className="mt-1 text-sm text-k-ink/60">{v.sku && `Código ${v.sku} · `}Precio con IGV</p>
 
       {p.variantes.length > 1 ? (
         <div className="mt-5" role="group" aria-label="Opciones">

@@ -297,7 +297,7 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                       )}
                       {l.faltan > 0 && l.mayor && (
                         <p className="mt-1 text-sm font-semibold text-k-green tabular-nums">
-                          +{l.faltan} y pagas {soles(l.mayor)} c/u
+                          Agrega {l.faltan} más y pagas {soles(l.mayor)} cada uno
                         </p>
                       )}
                       <div className="mt-3 flex items-center justify-between gap-2">
@@ -385,11 +385,11 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                 {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
                 <button type="submit" disabled={enviando} className="btn btn-orange w-full justify-center text-lg disabled:opacity-60">
                   <SocialIcons.whatsapp className="h-6 w-6" />
-                  {enviando ? "Registrando…" : "Pedir por WhatsApp"}
+                  {enviando ? "Enviando…" : "Pedir por WhatsApp"}
                 </button>
               </form>
               <p className="mt-4 text-center text-xs text-k-ink/60">
-                Confirmamos disponibilidad, pago y entrega por WhatsApp.
+                Por WhatsApp te confirmamos si hay stock, cómo pagar y cómo te llega.
               </p>
              </aside>
             </div>
