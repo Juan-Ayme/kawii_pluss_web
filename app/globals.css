@@ -41,6 +41,12 @@ body {
   color: white;
 }
 
+/* Tocar rápido «+» o «−» no debe pintar el texto del botón como seleccionado */
+button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 /* ---------- Botones ---------- */
 .btn {
   display: inline-flex;
