@@ -167,10 +167,6 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
   const unidades = lineas.reduce((s, l) => s + l.n, 0);
   const total = lineas.reduce((s, l) => s + l.n * l.precio, 0);
   const ahorro = lineas.reduce((s, l) => s + l.n * (l.normal - l.precio), 0);
-  // El producto más cerca del precio mayorista (hasta 5 unidades): se ofrece arriba con un botón.
-  const cercaMayor = lineas
-    .filter((l) => l.faltan > 0 && l.faltan <= 5 && l.mayor)
-    .sort((a, b) => a.faltan - b.faltan)[0];
   const recomendados = useMemo(() => recomendar(productos, cantidades), [productos, cantidades]);
 
   const cerrar = () => dialogo.current?.close();
@@ -335,10 +331,12 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                           <span className="font-bold text-k-green">{soles(l.precio)}</span>
                         </p>
                       )}
-                      {l.faltan > 0 && l.mayor && l.id !== cercaMayor?.id && (
-                        <p className="mt-1 text-sm font-semibold text-k-green tabular-nums">
-                          Agrega {l.faltan} más y pagas {soles(l.mayor)} cada uno
-                        </p>
+                      {l.faltan > 0 && l.mayor && (
+                        <button type="button" onClick={() => fijar(l.id, Math.min(l.n + l.faltan, MAX))}
+                          aria-label={`Agregar ${l.faltan} más de ${l.nombre} y pagar ${soles(l.mayor)} cada uno`}
+                          className="mt-1.5 min-h-8 rounded-full bg-k-green/10 px-3 text-sm font-semibold whitespace-nowrap text-k-green tabular-nums transition-colors hover:bg-k-green hover:text-white">
+                          +{l.faltan} más → {soles(l.mayor)} c/u
+                        </button>
                       )}
                       <div className="mt-3 flex items-center justify-between gap-2">
                         <div className="contador" role="group" aria-label={`Cantidad de ${l.nombre}`}>
@@ -377,21 +375,6 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
               </div>
               {ahorro > 0.004 && (
                 <p className="mt-1 text-right text-sm font-semibold text-k-green">Ahorras {soles(ahorro)}</p>
-              )}
-              {cercaMayor?.mayor && (
-                <div className="mt-4 flex items-center gap-3 rounded-2xl bg-k-green/10 p-3 text-sm text-k-green">
-                  <p className="min-w-0 flex-1">
-                    <span className="font-bold">
-                      {cercaMayor.faltan === 1 ? "Te falta 1" : `Te faltan ${cercaMayor.faltan}`} para el precio mayorista
-                    </span>{" "}
-                    en {cercaMayor.nombre}: {soles(cercaMayor.mayor)} c/u y ahorras{" "}
-                    {soles((cercaMayor.n + cercaMayor.faltan) * (cercaMayor.normal - cercaMayor.mayor))}.
-                  </p>
-                  <button type="button" className="shrink-0 rounded-full bg-k-green px-3 py-1.5 font-bold text-white"
-                    onClick={() => agregar(cercaMayor.id, cercaMayor.nombre, cercaMayor.faltan)}>
-                    +{cercaMayor.faltan}
-                  </button>
-                </div>
               )}
               <button type="button" onClick={() => irAPaso(2)} className="btn btn-orange mt-5 w-full justify-center text-lg">
                 Continuar
