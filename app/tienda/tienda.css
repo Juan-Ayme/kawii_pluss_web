@@ -485,3 +485,63 @@ button.agregar:active {
   }
 }
 
+
+/* Carrito: cómo sigue el pedido (3 pasos) */
+.pasos-pedido {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  text-align: center;
+  color: color-mix(in srgb, var(--k-ink) 75%, transparent);
+}
+.pasos-pedido li {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+}
+.pasos-pedido span {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: var(--k-orange);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Carrito: «Te puede gustar» */
+.recomendado {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid color-mix(in srgb, var(--k-ink) 8%, transparent);
+  border-radius: 1rem;
+  background: #fff;
+  padding: 0.5rem;
+}
+.recomendado img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 0.7rem;
+  background: var(--k-cream);
+  padding: 0.25rem;
+  margin-bottom: 0.4rem;
+}
+.recomendado button {
+  margin-top: 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--k-orange) 12%, #fff);
+  color: var(--k-orange);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.35rem 0;
+}
+@media (hover: hover) {
+  .recomendado button:hover {
+    background: var(--k-orange);
+    color: #fff;
+  }
+}

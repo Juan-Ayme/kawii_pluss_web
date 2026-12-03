@@ -114,6 +114,23 @@ function guardarCliente(c: Cliente) {
   } catch {}
 }
 
+/** «Te puede gustar»: 3 productos que no están en el pedido, de un solo SKU (se agregan con un toque).
+ *  Primero los de la misma categoría que lo que lleva, luego del mismo departamento; dentro de cada grupo,
+ *  los más baratos (complementos que se suman sin pensarlo). Sin azar: la lista no salta al agregar. */
+function recomendar(productos: Producto[], c: Cantidades, cuantos = 3) {
+  const enPedido = productos.filter((p) => p.variantes.some((v) => c[String(v.id)]));
+  if (!enPedido.length) return [];
+  const categorias = new Set(enPedido.map((p) => `${p.departamento}|${p.categoria}`));
+  const departamentos = new Set(enPedido.map((p) => p.departamento));
+  const puntos = (p: Producto) =>
+    categorias.has(`${p.departamento}|${p.categoria}`) ? 2 : departamentos.has(p.departamento) ? 1 : 0;
+  return productos
+    .filter((p) => p.variantes.length === 1 && !p.variantes.some((v) => c[String(v.id)]))
+    .map((p) => ({ p, v: p.variantes[0], puntos: puntos(p) }))
+    .sort((a, b) => b.puntos - a.puntos || a.v.precio - b.v.precio || a.p.id - b.p.id)
+    .slice(0, cuantos);
+}
+
 /** Unidades del SKU en el carrito: con ellas se decide el precio por mayor. */
 const sumarSku = (c: Cantidades, v: Variante) => c[String(v.id)] ?? 0;
 
@@ -150,6 +167,11 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
   const unidades = lineas.reduce((s, l) => s + l.n, 0);
   const total = lineas.reduce((s, l) => s + l.n * l.precio, 0);
   const ahorro = lineas.reduce((s, l) => s + l.n * (l.normal - l.precio), 0);
+  // El producto más cerca del precio mayorista (hasta 5 unidades): se ofrece arriba con un botón.
+  const cercaMayor = lineas
+    .filter((l) => l.faltan > 0 && l.faltan <= 5 && l.mayor)
+    .sort((a, b) => a.faltan - b.faltan)[0];
+  const recomendados = useMemo(() => recomendar(productos, cantidades), [productos, cantidades]);
 
   const cerrar = () => dialogo.current?.close();
   const [aviso, setAviso] = useState("");
@@ -329,6 +351,24 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                   </button>
                 )}
               </div>
+              {recomendados.length > 0 && (
+                <section aria-labelledby="recomendados-titulo" className="mt-4 pb-2">
+                  <h3 id="recomendados-titulo" className="font-display text-lg font-bold">Te puede gustar</h3>
+                  <ul className="mt-2 grid grid-cols-3 gap-2 sm:gap-3">
+                    {recomendados.map(({ p, v }) => (
+                      <li key={p.id} className="recomendado">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- directo de Cloudinary */}
+                        <img src={(v.fotos[0] ?? p.foto).thumb} alt="" width={120} height={120} loading="lazy" />
+                        <p className="line-clamp-2 text-xs font-semibold leading-snug sm:text-sm">{p.nombre}</p>
+                        <p className="mt-auto pt-1 text-sm font-bold tabular-nums text-k-orange">{soles(v.precio)}</p>
+                        <button type="button" onClick={() => agregar(String(v.id), p.nombre)} aria-label={`Agregar ${p.nombre}`}>
+                          + Agregar
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
              </section>
              <aside className="carrito-resumen" aria-label="Total y tus datos">
               <div className="flex items-baseline justify-between">
@@ -338,36 +378,54 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
               {ahorro > 0.004 && (
                 <p className="mt-1 text-right text-sm font-semibold text-k-green">Ahorras {soles(ahorro)}</p>
               )}
-              <form onSubmit={pedir} onInvalidCapture={invalido} className="mt-5 space-y-4 rounded-3xl bg-k-cream/60 p-5">
+              {cercaMayor?.mayor && (
+                <div className="mt-4 flex items-center gap-3 rounded-2xl bg-k-green/10 p-3 text-sm text-k-green">
+                  <p className="min-w-0 flex-1">
+                    <span className="font-bold">
+                      {cercaMayor.faltan === 1 ? "Te falta 1" : `Te faltan ${cercaMayor.faltan}`} para el precio mayorista
+                    </span>{" "}
+                    en {cercaMayor.nombre}: {soles(cercaMayor.mayor)} c/u y ahorras{" "}
+                    {soles((cercaMayor.n + cercaMayor.faltan) * (cercaMayor.normal - cercaMayor.mayor))}.
+                  </p>
+                  <button type="button" className="shrink-0 rounded-full bg-k-green px-3 py-1.5 font-bold text-white"
+                    onClick={() => agregar(cercaMayor.id, cercaMayor.nombre, cercaMayor.faltan)}>
+                    +{cercaMayor.faltan}
+                  </button>
+                </div>
+              )}
+              <form onSubmit={pedir} onInvalidCapture={invalido} className="mt-5 space-y-4 rounded-3xl bg-k-cream/60 p-4 sm:p-5">
                 <h3 className="font-display text-xl font-bold">Tus datos</h3>
-                {cliente.sinDni ? (
-                  <label className="block text-sm font-semibold">
-                    Nombre
-                    <input name="nombre" required minLength={2} maxLength={80} autoComplete="given-name" className="campo" value={cliente.nombre}
-                      {...ayuda("nombre")}
-                      onChange={(e) => { setCliente({ ...cliente, nombre: e.target.value }); quitar("nombre"); }} />
-                    <Falta campo="nombre" texto={faltan.nombre} />
-                  </label>
-                ) : (
-                  <label className="block text-sm font-semibold">
-                    DNI <span className="font-normal text-k-ink/60">· con tu DNI sumas y ves tus puntos</span>
-                    <input name="dni" required inputMode="numeric" pattern="\d{8}" minLength={8} maxLength={8} autoComplete="off" className="campo"
-                      {...ayuda("dni")}
-                      value={cliente.dni} onChange={(e) => { setCliente({ ...cliente, dni: e.target.value.replace(/\D/g, "") }); quitar("dni"); }} />
-                    <Falta campo="dni" texto={faltan.dni} />
-                  </label>
-                )}
-                <button type="button" className="text-sm font-semibold text-k-orange underline"
-                  onClick={() => { setCliente({ ...cliente, sinDni: !cliente.sinDni }); quitar("dni"); quitar("nombre"); }}>
-                  {cliente.sinDni ? "Prefiero poner mi DNI" : "No tengo DNI o prefiero no darlo"}
-                </button>
                 <label className="block text-sm font-semibold">
                   Celular (WhatsApp)
                   <input name="telefono" required inputMode="tel" autoComplete="tel-national" pattern="\+?[0-9 ]{9,15}" maxLength={16}
-                    placeholder="9xx xxx xxx" className="campo" value={cliente.telefono} {...ayuda("telefono")}
+                    placeholder="987 654 321" className="campo" value={cliente.telefono} {...ayuda("telefono")}
                     onChange={(e) => { setCliente({ ...cliente, telefono: e.target.value }); quitar("telefono"); }} />
                   <Falta campo="telefono" texto={faltan.telefono} />
                 </label>
+                <div>
+                  {cliente.sinDni ? (
+                    <label className="block text-sm font-semibold">
+                      Tu nombre
+                      <input name="nombre" required minLength={2} maxLength={80} autoComplete="given-name" className="campo" value={cliente.nombre}
+                        {...ayuda("nombre")}
+                        onChange={(e) => { setCliente({ ...cliente, nombre: e.target.value }); quitar("nombre"); }} />
+                      <Falta campo="nombre" texto={faltan.nombre} />
+                    </label>
+                  ) : (
+                    <label className="block text-sm font-semibold">
+                      DNI <span className="font-normal text-k-ink/60">· para sumar tus puntos</span>
+                      <input name="dni" required inputMode="numeric" pattern="\d{8}" minLength={8} maxLength={8} autoComplete="off" className="campo"
+                        placeholder="8 números" {...ayuda("dni")}
+                        value={cliente.dni} onChange={(e) => { setCliente({ ...cliente, dni: e.target.value.replace(/\D/g, "") }); quitar("dni"); }} />
+                      <Falta campo="dni" texto={faltan.dni} />
+                    </label>
+                  )}
+                  {/* Uno de los dos es obligatorio (el sistema necesita saber a quién atiende). */}
+                  <button type="button" className="mt-1.5 text-xs text-k-ink/60 underline underline-offset-2 hover:text-k-ink"
+                    onClick={() => { setCliente({ ...cliente, sinDni: !cliente.sinDni }); quitar("dni"); quitar("nombre"); }}>
+                    {cliente.sinDni ? "Prefiero poner mi DNI" : "¿Prefieres no dar tu DNI? Pon tu nombre"}
+                  </button>
+                </div>
                 <CamposEntrega valor={entrega} onCambio={setEntrega}
                   avisos={{ entrega: faltan.entrega, departamento: faltan.departamento, provincia: faltan.provincia, distrito: faltan.distrito }} limpiar={quitar} />
                 <div>
@@ -383,14 +441,23 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                   <Falta campo="acepta" texto={faltan.acepta} />
                 </div>
                 {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
-                <button type="submit" disabled={enviando} className="btn btn-orange w-full justify-center text-lg disabled:opacity-60">
+                <ol className="pasos-pedido" aria-label="Cómo sigue tu pedido">
+                  <li><span>1</span>Nos envías tu pedido</li>
+                  <li><span>2</span>Confirmamos el stock</li>
+                  <li><span>3</span>Recién pagas</li>
+                </ol>
+                <button type="submit" disabled={enviando} className="btn btn-orange w-full justify-center whitespace-nowrap !px-4 text-lg disabled:opacity-60">
                   <SocialIcons.whatsapp className="h-6 w-6" />
                   {enviando ? "Enviando…" : "Pedir por WhatsApp"}
                 </button>
+                <p className="flex items-center justify-center gap-1.5 text-sm font-semibold text-k-green">
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="5" y="11" width="14" height="9" rx="2" />
+                    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                  </svg>
+                  No pagas nada ahora
+                </p>
               </form>
-              <p className="mt-4 text-center text-xs text-k-ink/60">
-                Por WhatsApp te confirmamos si hay stock, cómo pagar y cómo te llega.
-              </p>
              </aside>
             </div>
           )}
