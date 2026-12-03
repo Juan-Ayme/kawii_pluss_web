@@ -486,30 +486,46 @@ button.agregar:active {
 }
 
 
-/* Carrito: cómo sigue el pedido (3 pasos) */
-.pasos-pedido {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-  font-size: 0.75rem;
-  line-height: 1.25;
-  text-align: center;
-  color: color-mix(in srgb, var(--k-ink) 75%, transparent);
+/* Carrito: guía de fases (pedido → datos → WhatsApp) */
+.fases {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--k-ink) 50%, transparent);
 }
-.pasos-pedido li {
-  display: grid;
-  justify-items: center;
-  gap: 0.3rem;
+.fases li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
 }
-.pasos-pedido span {
+.fases li + li::before {
+  content: "";
+  width: 1rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.35;
+}
+.fases span {
   display: grid;
   place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
+  width: 1.4rem;
+  height: 1.4rem;
   border-radius: 999px;
+  border: 2px solid currentColor;
+  font-size: 0.72rem;
+}
+.fases li.hecha {
+  color: var(--k-orange);
+}
+.fases li.hecha span {
+  border-color: var(--k-orange);
   background: var(--k-orange);
   color: #fff;
-  font-weight: 700;
 }
 
 /* Carrito: «Te puede gustar» */

@@ -193,11 +193,22 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
   };
 
   const [cliente, setCliente] = useState<Cliente>(CLIENTE_VACIO);
+  // Dos fases para no cargar la pantalla: 1) revisar el pedido, 2) datos y envío por WhatsApp.
+  const [paso, setPaso] = useState<1 | 2>(1);
+  const irAPaso = (n: 1 | 2) => {
+    setPaso(n);
+    // Arriba de todo y el foco en el título (no en un campo: en celular abriría el teclado de golpe).
+    requestAnimationFrame(() => {
+      dialogo.current?.scrollTo({ top: 0 });
+      dialogo.current?.querySelector<HTMLElement>("#carrito-titulo")?.focus({ preventScroll: true });
+    });
+  };
   // Los datos recordados se leen al abrir el carrito (no al renderizar: el servidor no tiene localStorage).
   const [entrega, setEntrega] = useState<Entrega>(ENTREGA_VACIA);
   const abrir = () => {
     setCliente((c) => (c.nombre || c.telefono || c.dni ? c : { ...leerCliente(), acepta: c.acepta }));
     setEntrega((e) => (e.modo ? e : leerEntrega()));
+    setPaso(1);
     dialogo.current?.showModal();
   };
   const [enviando, setEnviando] = useState(false);
@@ -280,10 +291,10 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
         <div className="p-5 sm:p-8">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 id="carrito-titulo" className="font-display text-3xl font-bold text-k-orange">
-                Tu pedido
+              <h2 id="carrito-titulo" tabIndex={-1} className="font-display text-3xl font-bold text-k-orange outline-none">
+                {paso === 1 || lineas.length === 0 ? "Tu pedido" : "Tus datos"}
               </h2>
-              {lineas.length > 0 && (
+              {lineas.length > 0 && paso === 1 && (
                 <p className="mt-1 text-sm text-k-ink/60">
                   {lineas.length} {lineas.length === 1 ? "producto" : "productos"} · {unidades}{" "}
                   {unidades === 1 ? "unidad" : "unidades"}
@@ -294,10 +305,17 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
               ×
             </button>
           </div>
+          {lineas.length > 0 && (
+            <ol className="fases" aria-label="Pasos para hacer tu pedido">
+              <li className="hecha" aria-current={paso === 1 ? "step" : undefined}><span>1</span>Pedido</li>
+              <li className={paso === 2 ? "hecha" : ""} aria-current={paso === 2 ? "step" : undefined}><span>2</span>Datos</li>
+              <li><span>3</span>WhatsApp</li>
+            </ol>
+          )}
 
           {lineas.length === 0 ? (
             <p className="py-10 text-center text-k-ink/70">Todavía no agregaste productos.</p>
-          ) : (
+          ) : paso === 1 ? (
             <div className="carrito-cuerpo">
              <section aria-label="Productos">
               <ul className="mt-2 divide-y divide-k-ink/10">
@@ -317,7 +335,7 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                           <span className="font-bold text-k-green">{soles(l.precio)}</span>
                         </p>
                       )}
-                      {l.faltan > 0 && l.mayor && (
+                      {l.faltan > 0 && l.mayor && l.id !== cercaMayor?.id && (
                         <p className="mt-1 text-sm font-semibold text-k-green tabular-nums">
                           Agrega {l.faltan} más y pagas {soles(l.mayor)} cada uno
                         </p>
@@ -370,7 +388,7 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                 </section>
               )}
              </section>
-             <aside className="carrito-resumen" aria-label="Total y tus datos">
+             <aside className="carrito-resumen" aria-label="Total">
               <div className="flex items-baseline justify-between">
                 <span className="text-lg font-semibold">Total</span>
                 <span className="font-display text-4xl font-bold text-k-orange tabular-nums">{soles(total)}</span>
@@ -393,77 +411,96 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                   </button>
                 </div>
               )}
-              <form onSubmit={pedir} onInvalidCapture={invalido} className="mt-5 space-y-4 rounded-3xl bg-k-cream/60 p-4 sm:p-5">
-                <h3 className="font-display text-xl font-bold">Tus datos</h3>
-                <label className="block text-sm font-semibold">
-                  Celular (WhatsApp)
-                  <input name="telefono" required inputMode="tel" autoComplete="tel-national" pattern="\+?[0-9 ]{9,15}" maxLength={16}
-                    placeholder="987 654 321" className="campo" value={cliente.telefono} {...ayuda("telefono")}
-                    onChange={(e) => { setCliente({ ...cliente, telefono: e.target.value }); quitar("telefono"); }} />
-                  <Falta campo="telefono" texto={faltan.telefono} />
-                </label>
-                <div>
-                  {cliente.sinDni ? (
-                    <label className="block text-sm font-semibold">
-                      Tu nombre
-                      <input name="nombre" required minLength={2} maxLength={80} autoComplete="given-name" className="campo" value={cliente.nombre}
-                        {...ayuda("nombre")}
-                        onChange={(e) => { setCliente({ ...cliente, nombre: e.target.value }); quitar("nombre"); }} />
-                      <Falta campo="nombre" texto={faltan.nombre} />
-                    </label>
-                  ) : (
-                    <label className="block text-sm font-semibold">
-                      DNI <span className="font-normal text-k-ink/60">· para sumar tus puntos</span>
-                      <input name="dni" required inputMode="numeric" pattern="\d{8}" minLength={8} maxLength={8} autoComplete="off" className="campo"
-                        placeholder="8 números" {...ayuda("dni")}
-                        value={cliente.dni} onChange={(e) => { setCliente({ ...cliente, dni: e.target.value.replace(/\D/g, "") }); quitar("dni"); }} />
-                      <Falta campo="dni" texto={faltan.dni} />
-                    </label>
-                  )}
-                  {/* Uno de los dos es obligatorio (el sistema necesita saber a quién atiende). */}
-                  <button type="button" className="mt-1.5 text-xs text-k-ink/60 underline underline-offset-2 hover:text-k-ink"
-                    onClick={() => { setCliente({ ...cliente, sinDni: !cliente.sinDni }); quitar("dni"); quitar("nombre"); }}>
-                    {cliente.sinDni ? "Prefiero poner mi DNI" : "¿Prefieres no dar tu DNI? Pon tu nombre"}
-                  </button>
-                </div>
-                <CamposEntrega valor={entrega} onCambio={setEntrega}
-                  avisos={{ entrega: faltan.entrega, departamento: faltan.departamento, provincia: faltan.provincia, distrito: faltan.distrito }} limpiar={quitar} />
-                <div>
-                  <label className={`flex items-start gap-2 rounded-2xl text-sm transition-colors ${faltan.acepta ? "-m-2 bg-red-50 p-2 ring-2 ring-red-300" : ""}`}>
-                    <input name="acepta" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-k-orange" checked={cliente.acepta}
-                      {...ayuda("acepta")}
-                      onChange={(e) => { setCliente({ ...cliente, acepta: e.target.checked }); quitar("acepta"); }} />
-                    <span>
-                      Acepto que Kawii Pluss use estos datos para atender mi pedido, según la{" "}
-                      <Link href="/privacidad" target="_blank" className="font-semibold text-k-orange underline">política de privacidad</Link>.
-                    </span>
-                  </label>
-                  <Falta campo="acepta" texto={faltan.acepta} />
-                </div>
-                {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
-                <ol className="pasos-pedido" aria-label="Cómo sigue tu pedido">
-                  <li><span>1</span>Nos envías tu pedido</li>
-                  <li><span>2</span>Confirmamos el stock</li>
-                  <li><span>3</span>Recién pagas</li>
-                </ol>
-                <button type="submit" disabled={enviando} className="btn btn-orange w-full justify-center whitespace-nowrap !px-4 text-lg disabled:opacity-60">
-                  <SocialIcons.whatsapp className="h-6 w-6" />
-                  {enviando ? "Enviando…" : "Pedir por WhatsApp"}
-                </button>
-                <p className="flex items-center justify-center gap-1.5 text-sm font-semibold text-k-green">
-                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="5" y="11" width="14" height="9" rx="2" />
-                    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-                  </svg>
-                  No pagas nada ahora
-                </p>
-              </form>
+              <button type="button" onClick={() => irAPaso(2)} className="btn btn-orange mt-5 w-full justify-center text-lg">
+                Continuar
+              </button>
+              <NoPagas />
              </aside>
+            </div>
+          ) : (
+            <div className="mx-auto mt-2 max-w-lg">
+              <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-k-ink/10 px-4 py-3">
+                <p className="text-sm">
+                  {unidades} {unidades === 1 ? "unidad" : "unidades"} ·{" "}
+                  <strong className="font-display text-xl text-k-orange tabular-nums">{soles(total)}</strong>
+                </p>
+                <button type="button" onClick={() => irAPaso(1)} className="text-sm font-semibold text-k-orange underline underline-offset-2">
+                  Editar
+                </button>
+              </div>
+                <form onSubmit={pedir} onInvalidCapture={invalido} className="mt-4 space-y-4 rounded-3xl bg-k-cream/60 p-4 sm:p-5">
+                  <label className="block text-sm font-semibold">
+                    Celular (WhatsApp)
+                    <input name="telefono" required inputMode="tel" autoComplete="tel-national" pattern="\+?[0-9 ]{9,15}" maxLength={16}
+                      placeholder="987 654 321" className="campo" value={cliente.telefono} {...ayuda("telefono")}
+                      onChange={(e) => { setCliente({ ...cliente, telefono: e.target.value }); quitar("telefono"); }} />
+                    <Falta campo="telefono" texto={faltan.telefono} />
+                  </label>
+                  <div>
+                    {cliente.sinDni ? (
+                      <label className="block text-sm font-semibold">
+                        Tu nombre
+                        <input name="nombre" required minLength={2} maxLength={80} autoComplete="given-name" className="campo" value={cliente.nombre}
+                          {...ayuda("nombre")}
+                          onChange={(e) => { setCliente({ ...cliente, nombre: e.target.value }); quitar("nombre"); }} />
+                        <Falta campo="nombre" texto={faltan.nombre} />
+                      </label>
+                    ) : (
+                      <label className="block text-sm font-semibold">
+                        DNI <span className="font-normal text-k-ink/60">· para sumar tus puntos</span>
+                        <input name="dni" required inputMode="numeric" pattern="\d{8}" minLength={8} maxLength={8} autoComplete="off" className="campo"
+                          placeholder="8 números" {...ayuda("dni")}
+                          value={cliente.dni} onChange={(e) => { setCliente({ ...cliente, dni: e.target.value.replace(/\D/g, "") }); quitar("dni"); }} />
+                        <Falta campo="dni" texto={faltan.dni} />
+                      </label>
+                    )}
+                    {/* Uno de los dos es obligatorio (el sistema necesita saber a quién atiende). */}
+                    <button type="button" className="mt-1.5 text-xs text-k-ink/60 underline underline-offset-2 hover:text-k-ink"
+                      onClick={() => { setCliente({ ...cliente, sinDni: !cliente.sinDni }); quitar("dni"); quitar("nombre"); }}>
+                      {cliente.sinDni ? "Prefiero poner mi DNI" : "¿Prefieres no dar tu DNI? Pon tu nombre"}
+                    </button>
+                  </div>
+                  <CamposEntrega valor={entrega} onCambio={setEntrega}
+                    avisos={{ entrega: faltan.entrega, departamento: faltan.departamento, provincia: faltan.provincia, distrito: faltan.distrito }} limpiar={quitar} />
+                  <div>
+                    <label className={`flex items-start gap-2 rounded-2xl text-sm transition-colors ${faltan.acepta ? "-m-2 bg-red-50 p-2 ring-2 ring-red-300" : ""}`}>
+                      <input name="acepta" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-k-orange" checked={cliente.acepta}
+                        {...ayuda("acepta")}
+                        onChange={(e) => { setCliente({ ...cliente, acepta: e.target.checked }); quitar("acepta"); }} />
+                      <span>
+                        Acepto que Kawii Pluss use estos datos para atender mi pedido, según la{" "}
+                        <Link href="/privacidad" target="_blank" className="font-semibold text-k-orange underline">política de privacidad</Link>.
+                      </span>
+                    </label>
+                    <Falta campo="acepta" texto={faltan.acepta} />
+                  </div>
+                  {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
+                  <button type="submit" disabled={enviando} className="btn btn-orange w-full justify-center whitespace-nowrap !px-4 text-lg disabled:opacity-60">
+                    <SocialIcons.whatsapp className="h-6 w-6" />
+                    {enviando ? "Enviando…" : "Pedir por WhatsApp"}
+                  </button>
+                  <NoPagas />
+                </form>
+              <button type="button" onClick={() => irAPaso(1)} className="mt-4 w-full text-center text-sm text-k-ink/60 underline underline-offset-2">
+                ← Volver a tu pedido
+              </button>
             </div>
           )}
         </div>
       </dialog>
     </Contexto.Provider>
+  );
+}
+
+function NoPagas() {
+  return (
+    <p className="mt-3 flex items-center justify-center gap-1.5 text-sm font-semibold text-k-green">
+      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="5" y="11" width="14" height="9" rx="2" />
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+      </svg>
+      No pagas nada ahora
+    </p>
   );
 }
 
