@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins, Fredoka } from "next/font/google";
 import "./globals.css";
+import { SITIO_URL } from "./seo";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -16,16 +17,22 @@ const fredoka = Fredoka({
 });
 
 export const metadata: Metadata = {
+  // Base para las URL relativas (enlace canónico, imágenes al compartir). Cada página pone su propio canónico.
+  metadataBase: new URL(SITIO_URL),
   title: "Kawii Pluss — De todo, para todos",
   description:
     "Kawii Pluss: importamos de todo para tu casa y tu familia. Hogar, belleza, cuidado personal, niños, limpieza, regalos y mucho más, a precios que te hacen sonreír.",
+  applicationName: "Kawii Pluss",
   icons: { icon: "/brand/icon-ka.svg" },
   openGraph: {
     title: "Kawii Pluss — De todo, para todos",
     description: "Productos bonitos, prácticos y a buen precio. Compra en nuestra tienda web y pide por WhatsApp.",
     type: "website",
+    siteName: "Kawii Pluss",
     locale: "es_PE",
   },
+  // Código de Google Search Console (método «Etiqueta HTML»). Sin la variable no se pone nada.
+  ...(process.env.GOOGLE_SITE_VERIFICATION && { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }),
 };
 
 export const viewport: Viewport = {

@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CATEGORIES, SITE } from "./site";
+import { datosMarca } from "./seo";
+import { JsonLd } from "./components/JsonLd";
 import { Logo, LogoIcon } from "./components/Logo";
 import { CategoryIcons, SocialIcons } from "./components/Icons";
 import { PieLegal } from "./components/PieLegal";
@@ -32,9 +35,14 @@ const WHATSAPP = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`¡Ho
 
 const MARQUEE = ["Hogar", "Belleza", "Cuidado personal", "Niños", "Limpieza", "Regalos", "Tecnología", "Cocina"];
 
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
 export default function Home() {
   return (
     <>
+      <JsonLd datos={datosMarca()} />
       <RevealObserver />
       <CursorBlob />
 

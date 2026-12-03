@@ -5,6 +5,7 @@ import { LEGAL, SITE } from "../site";
 export const metadata: Metadata = {
   title: "Política de privacidad | Kawii Pluss",
   description: "Cómo Kawii Pluss usa y protege los datos que nos das al hacer un pedido.",
+  alternates: { canonical: "/privacidad" },
 };
 
 const H2 = ({ children }: { children: React.ReactNode }) => (

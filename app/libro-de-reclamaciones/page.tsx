@@ -8,6 +8,7 @@ import { HojaReclamacion } from "./HojaReclamacion";
 export const metadata: Metadata = {
   title: "Libro de Reclamaciones | Kawii Pluss",
   description: "Registra un reclamo o una queja en el Libro de Reclamaciones virtual de Kawii Pluss.",
+  alternates: { canonical: "/libro-de-reclamaciones" },
 };
 
 // Libro de Reclamaciones virtual (Código de Protección y Defensa del Consumidor, Ley 29571, y su reglamento).

@@ -4,6 +4,7 @@ import { Grilla } from "./Grilla";
 export const metadata: Metadata = {
   title: "Tienda | Kawii Pluss",
   description: "Productos disponibles en Kawii Pluss con fotos y precios. Arma tu pedido y envíalo por WhatsApp.",
+  alternates: { canonical: "/tienda" },
 };
 
 export default function Tienda() {
