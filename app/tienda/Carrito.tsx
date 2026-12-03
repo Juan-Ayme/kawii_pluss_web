@@ -369,24 +369,6 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                   </button>
                 )}
               </div>
-              {recomendados.length > 0 && (
-                <section aria-labelledby="recomendados-titulo" className="mt-4 pb-2">
-                  <h3 id="recomendados-titulo" className="font-display text-lg font-bold">Te puede gustar</h3>
-                  <ul className="mt-2 grid grid-cols-3 gap-2 sm:gap-3">
-                    {recomendados.map(({ p, v }) => (
-                      <li key={p.id} className="recomendado">
-                        {/* eslint-disable-next-line @next/next/no-img-element -- directo de Cloudinary */}
-                        <img src={(v.fotos[0] ?? p.foto).thumb} alt="" width={120} height={120} loading="lazy" />
-                        <p className="line-clamp-2 text-xs font-semibold leading-snug sm:text-sm">{p.nombre}</p>
-                        <p className="mt-auto pt-1 text-sm font-bold tabular-nums text-k-orange">{soles(v.precio)}</p>
-                        <button type="button" onClick={() => agregar(String(v.id), p.nombre)} aria-label={`Agregar ${p.nombre}`}>
-                          + Agregar
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
              </section>
              <aside className="carrito-resumen" aria-label="Total">
               <div className="flex items-baseline justify-between">
@@ -415,6 +397,26 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                 Continuar
               </button>
               <NoPagas />
+              {recomendados.length > 0 && (
+                <section aria-labelledby="recomendados-titulo" className="mt-6 border-t border-k-ink/10 pt-4">
+                  <h3 id="recomendados-titulo" className="font-display text-lg font-bold">Te puede gustar</h3>
+                  <ul className="mt-2 space-y-2">
+                    {recomendados.map(({ p, v }) => (
+                      <li key={p.id} className="recomendado">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- directo de Cloudinary */}
+                        <img src={(v.fotos[0] ?? p.foto).thumb} alt="" width={56} height={56} loading="lazy" />
+                        <div className="min-w-0 flex-1">
+                          <p className="line-clamp-2 text-sm font-semibold leading-snug">{p.nombre}</p>
+                          <p className="text-sm font-bold tabular-nums text-k-orange">{soles(v.precio)}</p>
+                        </div>
+                        <button type="button" onClick={() => agregar(String(v.id), p.nombre)} aria-label={`Agregar ${p.nombre}`}>
+                          + Agregar
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
              </aside>
             </div>
           ) : (
