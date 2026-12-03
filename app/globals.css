@@ -575,6 +575,50 @@ button {
 .campo:user-invalid {
   border-color: #b91c1c;
 }
+/* Campo con icono a la izquierda; al quedar bien escrito, un check verde a la derecha */
+.campo-icono {
+  position: relative;
+  display: block;
+  margin-top: 0.25rem;
+}
+.campo-icono > svg {
+  position: absolute;
+  top: 50%;
+  left: 0.85rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  translate: 0 -50%;
+  color: color-mix(in srgb, var(--k-ink) 40%, transparent);
+  pointer-events: none;
+  transition: color 0.15s;
+}
+.campo-icono:focus-within > svg {
+  color: var(--k-orange);
+}
+.campo-icono > svg.icono-wa {
+  color: #1fae55;
+}
+.campo-icono .campo {
+  margin-top: 0;
+  padding-left: 2.6rem;
+}
+.campo-icono .campo:valid:not(:placeholder-shown) {
+  padding-right: 2.5rem;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2331603d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat right 0.9rem center / 1.1rem;
+}
+/* «Suma puntos» junto al DNI */
+.suma-puntos {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--k-yellow) 22%, #fff);
+  padding: 0.1rem 0.5rem;
+  color: #8a4b00;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2rem;
+}
 /* Opción para elegir (tarjeta con radio oculto) */
 .entrega-opcion {
   display: grid;
@@ -598,6 +642,40 @@ button {
 .entrega-opcion:has(input:focus-visible) {
   outline: 3px solid var(--k-orange);
   outline-offset: 2px;
+}
+/* Icono de la opción y, a la derecha, el círculo que se marca al elegirla (check) */
+.entrega-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.3rem;
+  color: var(--k-orange);
+}
+.entrega-cabeza > svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.entrega-marca {
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  place-items: center;
+  border: 2px solid color-mix(in srgb, var(--k-ink) 20%, transparent);
+  border-radius: 999px;
+  color: #fff;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.entrega-marca svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  opacity: 0;
+}
+.entrega-opcion.elegida .entrega-marca {
+  border-color: var(--k-orange);
+  background: var(--k-orange);
+}
+.entrega-opcion.elegida .entrega-marca svg {
+  opacity: 1;
 }
 
 /* Al imprimir (constancia del libro de reclamaciones): solo el contenido, sin cabecera ni fondo */

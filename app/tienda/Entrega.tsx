@@ -70,6 +70,14 @@ export function lineasEntrega(e: Entrega): string[] {
 
 type CampoEntrega = "entrega" | "departamento" | "provincia" | "distrito";
 
+const TRAZO = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+const Tienda = () => (
+  <svg {...TRAZO}><path d="M4.5 10.5V20h15v-9.5M3 10l2-5.5h14l2 5.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0M10 20v-5h4v5" /></svg>
+);
+const Camion = () => (
+  <svg {...TRAZO}><path d="M14 16V6H2.5v10h2M8.5 16H15M14 9h4l3 4v3h-2" /><circle cx="6.5" cy="17" r="2" /><circle cx="17" cy="17" r="2" /></svg>
+);
+
 type Props = {
   valor: Entrega;
   onCambio: (e: Entrega) => void;
@@ -105,6 +113,12 @@ export function CamposEntrega({ valor: e, onCambio, avisos, limpiar }: Props) {
 
   const opcion = (modo: "recojo" | "envio", titulo: string, detalle: string) => (
     <label className={`entrega-opcion ${e.modo === modo ? "elegida" : ""}`}>
+      <span className="entrega-cabeza" aria-hidden="true">
+        {modo === "recojo" ? <Tienda /> : <Camion />}
+        <span className="entrega-marca">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        </span>
+      </span>
       <input
         type="radio"
         name="entrega"
@@ -118,7 +132,7 @@ export function CamposEntrega({ valor: e, onCambio, avisos, limpiar }: Props) {
         className="sr-only"
         aria-describedby={avisos.entrega ? "falta-entrega" : undefined}
       />
-      <span className="font-bold">{titulo}</span>
+      <span className="font-bold leading-tight">{titulo}</span>
       <span className="text-xs text-k-ink/65">{detalle}</span>
     </label>
   );
@@ -155,7 +169,7 @@ export function CamposEntrega({ valor: e, onCambio, avisos, limpiar }: Props) {
     <fieldset className="space-y-3">
       <legend className="mb-1.5 text-sm font-semibold">¿Cómo lo recibes?</legend>
       <div className="grid grid-cols-2 gap-2">
-        {opcion("recojo", "Recojo en tienda", "Sin costo de envío")}
+        {opcion("recojo", "Recojo en tienda", "Gratis")}
         {opcion("envio", "Envío a todo el Perú", "Te avisamos el costo")}
       </div>
       <Falta campo="entrega" texto={avisos.entrega} />
