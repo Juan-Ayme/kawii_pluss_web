@@ -4,7 +4,8 @@ import { useState } from "react";
 import { MAX_UNIDADES } from "./tipos";
 
 /** Número de unidades que se puede escribir (además de los botones − y +).
- *  Mientras se escribe se acepta vacío; al salir del campo o con Enter queda entre 1 y 99. */
+ *  Mientras se escribe se acepta vacío; al salir del campo o con Enter queda entre 1 y 99.
+ *  El tope por stock lo pone quien recibe el número (así puede avisar «Solo quedan N»). */
 export function CampoCantidad({
   valor,
   onCambio,

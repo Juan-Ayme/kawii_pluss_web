@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useContext, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { SITE } from "../site";
 import { SocialIcons } from "../components/Icons";
 import { CampoCantidad } from "./CampoCantidad";
 import { CamposEntrega, ENTREGA_VACIA, guardarEntrega, leerEntrega, lineasEntrega, type Entrega } from "./Entrega";
 import { Falta } from "./Falta";
 import { crearPedido, type LineaPedido } from "./pedido";
-import { MAX_UNIDADES as MAX, mayorDe, nombreVariante, precioUnidad, soles, type Producto, type Variante } from "./tipos";
+import { MAX_UNIDADES as MAX, mayorDe, nombreVariante, precioUnidad, soles, topeDe, type Producto, type Variante } from "./tipos";
 
 // En el navegador solo se guarda {id del SKU: cantidad}. Nombre, precio y foto salen siempre del
 // catálogo vigente, así un carrito viejo nunca muestra un precio desactualizado.
@@ -149,7 +149,7 @@ function recomendar(productos: Producto[], c: Cantidades, cuantos = 3) {
 /** Unidades del SKU en el carrito: con ellas se decide el precio por mayor. */
 const sumarSku = (c: Cantidades, v: Variante) => c[String(v.id)] ?? 0;
 
-type Ctx = { productos: Producto[]; unidades: number; unidadesDe: (v: Variante) => number; agregar: (clave: string, nombre: string, cantidad?: number) => void; fijar: (clave: string, n: number) => void; abrir: () => void };
+type Ctx = { productos: Producto[]; unidades: number; unidadesDe: (v: Variante) => number; agregar: (clave: string, nombre: string, cantidad?: number) => void; fijar: (clave: string, n: number, nombre?: string) => number; abrir: () => void };
 const Contexto = createContext<Ctx | null>(null);
 
 export function useTienda() {
@@ -168,13 +168,15 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
         p.variantes.flatMap((v, i) => {
           const nombre = p.variantes.length > 1 || v.nombre ? `${p.nombre} - ${nombreVariante(v, i)}` : p.nombre;
           const id = String(v.id);
-          const n = cantidades[id];
+          const tope = topeDe(v);
+          // Un carrito guardado puede pedir más de lo que hay ahora: se muestra (y se pide) lo que hay.
+          const n = Math.min(cantidades[id] ?? 0, tope);
           if (!n) return [];
           const unidad = precioUnidad(v, n);
           const mayor = mayorDe(v);
           const esMayor = unidad < v.precio;
           const faltan = mayor && !esMayor ? mayor.desde - n : 0;
-          return [{ id, vid: v.id, n, nombre, sku: v.sku, precio: unidad, normal: v.precio, mayor: mayor?.precio, esMayor, faltan, thumb: (v.fotos[0] ?? p.foto).thumb }];
+          return [{ id, vid: v.id, n, tope, nombre, sku: v.sku, precio: unidad, normal: v.precio, mayor: mayor?.precio, esMayor, faltan, thumb: (v.fotos[0] ?? p.foto).thumb }];
         }),
       ),
     [productos, cantidades],
@@ -186,10 +188,28 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
 
   const cerrar = () => dialogo.current?.close();
   const [aviso, setAviso] = useState("");
+  // Tope por SKU según el stock. Si piden más, queda en el tope y se avisa (visible y para lectores).
+  const topes = useMemo(() => new Map(productos.flatMap((p) => p.variantes.map((v) => [String(v.id), topeDe(v)] as const))), [productos]);
+  const [limite, setLimite] = useState("");
+  useEffect(() => {
+    if (!limite) return;
+    const t = setTimeout(() => setLimite(""), 3500);
+    return () => clearTimeout(t);
+  }, [limite]);
+  const fijarConTope = (id: string, n: number, nombre?: string) => {
+    const tope = topes.get(id) ?? MAX;
+    if (n > tope) {
+      const texto = `Solo quedan ${tope}${nombre ? ` de ${nombre}` : ""}`;
+      setLimite(texto);
+      setAviso(texto);
+    }
+    fijar(id, Math.min(n, tope));
+    return Math.min(n, tope);
+  };
   const agregar = (id: string, nombre: string, cantidad = 1) => {
-    const n = Math.min((leer()[id] ?? 0) + cantidad, MAX);
-    fijar(id, n);
-    setAviso(`${nombre} agregado a tu pedido. Cantidad: ${n}`); // para lectores de pantalla
+    const pide = (leer()[id] ?? 0) + cantidad;
+    const n = fijarConTope(id, pide, nombre);
+    if (pide === n) setAviso(`${nombre} agregado a tu pedido. Cantidad: ${n}`); // para lectores de pantalla
   };
 
   const quitarProducto = (id: string, nombre: string) => {
@@ -290,9 +310,12 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
   };
 
   return (
-    <Contexto.Provider value={{ productos, unidades, unidadesDe: (v) => sumarSku(cantidades, v), agregar, fijar, abrir }}>
+    <Contexto.Provider value={{ productos, unidades, unidadesDe: (v) => sumarSku(cantidades, v), agregar, fijar: fijarConTope, abrir }}>
       {children}
       <p className="sr-only" aria-live="polite">{aviso}</p>
+      {limite && (
+        <p className="aviso-tope" aria-hidden="true">{limite}</p>
+      )}
       <dialog
         ref={dialogo}
         className="catalog-dialog carrito"
@@ -347,7 +370,7 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                         </p>
                       )}
                       {l.faltan > 0 && l.mayor && (
-                        <button type="button" onClick={() => fijar(l.id, Math.min(l.n + l.faltan, MAX))}
+                        <button type="button" onClick={() => fijarConTope(l.id, l.n + l.faltan)}
                           aria-label={`Agregar ${l.faltan} más de ${l.nombre} y pagar ${soles(l.mayor)} cada uno`}
                           className="mt-1.5 min-h-8 rounded-full bg-k-green/10 px-3 text-sm font-semibold whitespace-nowrap text-k-green tabular-nums transition-colors hover:bg-k-green hover:text-white">
                           +{l.faltan} más → {soles(l.mayor)} c/u
@@ -356,13 +379,16 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
                       <div className="mt-3 flex items-center justify-between gap-2">
                         <div className="contador" role="group" aria-label={`Cantidad de ${l.nombre}`}>
                           {/* En 1 no baja: para sacar el producto está la papelera (una sola forma de quitar). */}
-                          <button type="button" disabled={l.n <= 1} onClick={() => fijar(l.id, l.n - 1)}
+                          <button type="button" disabled={l.n <= 1} onClick={() => fijarConTope(l.id, l.n - 1)}
                             aria-label={`Una unidad menos de ${l.nombre}`}>−</button>
-                          <CampoCantidad valor={l.n} onCambio={(m) => fijar(l.id, m)} etiqueta={`Cantidad de ${l.nombre}`} />
-                          <button type="button" onClick={() => fijar(l.id, l.n + 1)} aria-label={`Una unidad más de ${l.nombre}`}>+</button>
+                          <CampoCantidad valor={l.n} onCambio={(m) => fijarConTope(l.id, m)} etiqueta={`Cantidad de ${l.nombre}`} />
+                          <button type="button" disabled={l.n >= l.tope} onClick={() => fijarConTope(l.id, l.n + 1)} aria-label={`Una unidad más de ${l.nombre}`}>+</button>
                         </div>
                         <span className="whitespace-nowrap font-bold tabular-nums sm:text-lg">{soles(l.n * l.precio)}</span>
                       </div>
+                      {l.n >= l.tope && l.tope < MAX && (
+                        <p className="mt-1.5 text-sm font-semibold text-k-orange">Solo quedan {l.tope}: ya llevas todo lo que hay</p>
+                      )}
                     </div>
                   </li>
                 ))}

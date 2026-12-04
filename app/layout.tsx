@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   description:
     "Kawii Pluss: importamos de todo para tu casa y tu familia. Hogar, belleza, cuidado personal, niños, limpieza, regalos y mucho más, a precios que te hacen sonreír.",
   applicationName: "Kawii Pluss",
-  icons: { icon: "/brand/icon-ka.svg" },
+  // Íconos: app/favicon.ico, app/icon.png y app/apple-icon.png (los pone Next solo).
   openGraph: {
     title: "Kawii Pluss — De todo, para todos",
     description: "Productos bonitos, prácticos y a buen precio. Compra en nuestra tienda web y pide por WhatsApp.",

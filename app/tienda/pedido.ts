@@ -66,7 +66,8 @@ export async function crearPedido(datos: DatosPedido): Promise<Resultado> {
       const d = (await r.json()) as { numero: string; total: number; lineas: LineaPedido[] };
       return { ok: true, ...d };
     }
-    if (r.status === 422 || r.status === 429) {
+    // 409: ya no alcanza el stock de algo (el mensaje dice de qué y cuántos quedan).
+    if (r.status === 409 || r.status === 422 || r.status === 429) {
       const d = (await r.json().catch(() => null)) as { detail?: unknown } | null;
       const error = typeof d?.detail === "string" ? d.detail : "Revisa tus datos.";
       return { ok: false, error, reintentar: false };

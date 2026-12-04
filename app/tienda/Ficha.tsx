@@ -6,7 +6,7 @@ import { CampoCantidad } from "./CampoCantidad";
 import { useTienda } from "./Carrito";
 import { EleccionRapida } from "./EleccionRapida";
 import { Precio } from "./Precio";
-import { MAX_UNIDADES, type Producto } from "./tipos";
+import { topeDe, type Producto } from "./tipos";
 import { volarAlCarrito } from "./volar";
 
 export function Ficha({ p }: { p: Producto }) {
@@ -19,6 +19,7 @@ export function Ficha({ p }: { p: Producto }) {
         <div className="producto-foto relative">
           {/* eslint-disable-next-line @next/next/no-img-element -- directo de Cloudinary, sin gastar el optimizador de Vercel */}
           <img ref={foto} src={p.foto.thumb} alt="" width={400} height={400} loading="lazy" />
+          {p.variantes.every((v) => v.ultimas) && <span className="ultimas">¡Últimas unidades!</span>}
         </div>
         <h2 className="producto-nombre" title={p.nombre}>{p.nombre}</h2>
       </Link>
@@ -72,8 +73,8 @@ function AgregarSimple({ p, foto }: Accion) {
       >
         −
       </button>
-      <CampoCantidad valor={n} onCambio={(m) => fijar(clave, m)} etiqueta={`Cantidad de ${p.nombre}`} />
-      <button ref={boton} type="button" aria-label="Una unidad más" disabled={n >= MAX_UNIDADES} onClick={sumar}>
+      <CampoCantidad valor={n} onCambio={(m) => fijar(clave, m, p.nombre)} etiqueta={`Cantidad de ${p.nombre}`} />
+      <button ref={boton} type="button" aria-label="Una unidad más" disabled={n >= topeDe(v)} onClick={sumar}>
         +
       </button>
     </div>

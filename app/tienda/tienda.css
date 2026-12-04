@@ -562,3 +562,50 @@ button.agregar:active {
     color: #fff;
   }
 }
+
+/* Stock: «¡Últimas unidades!» sobre la foto y aviso cuando piden más de lo que hay. */
+.ultimas {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 1;
+  border-radius: 999px;
+  background: var(--k-orange);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.4em 0.7em;
+  box-shadow: 0 4px 10px -4px rgb(255 85 0 / 0.6);
+}
+.ultimas-texto {
+  display: inline-block;
+  margin-top: 0.5rem;
+  border-radius: 999px;
+  background: rgb(255 85 0 / 0.1);
+  color: var(--k-orange);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.25em 0.75em;
+}
+.aviso-tope {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  z-index: 60;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 2rem);
+  border-radius: 999px;
+  background: #2a1a12;
+  color: #fff;
+  font-weight: 600;
+  padding: 0.7rem 1.2rem;
+  box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.5);
+  animation: aviso-tope 0.25s ease-out;
+}
+@keyframes aviso-tope {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviso-tope { animation: none; }
+}
