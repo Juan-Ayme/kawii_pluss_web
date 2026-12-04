@@ -264,7 +264,8 @@ export function CarritoProvider({ productos, children }: { productos: Producto[]
   const mensaje = (numero: string | null, ls: { n: number; nombre: string; sku: string | null; color: string | null; precio: number }[], tot: number) =>
     [
       `¡Hola ${SITE.name}! Quiero hacer este pedido${numero ? ` (${numero})` : ""}:`,
-      ...ls.map((l) => `• ${l.n} x ${l.nombre}${l.sku ? ` (${l.sku})` : ""}${l.color ? `, color: ${l.color}` : ""} = ${soles(l.n * l.precio)}`),
+      // Con el precio por unidad (el de por mayor si llegó a la cantidad), para que el equipo vea a cuánto lo compra.
+      ...ls.map((l) => `• ${l.n} x ${l.nombre}${l.sku ? ` (${l.sku})` : ""}${l.color ? `, color: ${l.color}` : ""} a ${soles(l.precio)} c/u = ${soles(l.n * l.precio)}`),
       `Total: ${soles(tot)}`,
       ...(cliente.sinDni ? [`A nombre de: ${cliente.nombre.trim()}`] : []),
       // Sin número de pedido (el sistema no respondió) el equipo necesita el DNI para ubicar al cliente.

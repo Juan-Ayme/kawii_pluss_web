@@ -44,7 +44,8 @@ export default function Privacidad() {
           </li>
           <li>Lo que pides: productos, cantidades y precios.</li>
           <li>
-            Si pides envío: tu departamento, provincia y distrito.
+            Si pides envío: tu departamento, provincia y distrito y, si quieres, una referencia (la agencia o un
+            lugar cerca).
           </li>
           {/* LIBRO DE RECLAMACIONES OCULTO (ver app/components/PieLegal.tsx)
           <li>
@@ -61,8 +62,9 @@ export default function Privacidad() {
           dato solo lo ve nuestro equipo: la web no muestra a nadie el nombre que corresponde a un DNI.
         </p>
         <p>
-          El destino del envío solo viaja en tu mensaje de WhatsApp: no lo guardamos en nuestro sistema. En la web no
-          pedimos tu dirección ni datos de pago: eso lo coordinamos contigo por WhatsApp.
+          El destino y la referencia del envío solo viajan en tu mensaje de WhatsApp: no los guardamos en nuestro
+          sistema. En la web no pedimos datos de pago: el pago y la dirección exacta los coordinamos contigo por
+          WhatsApp.
         </p>
 
         <H2>Para qué los usamos</H2>
@@ -88,7 +90,7 @@ export default function Privacidad() {
           Los pedidos, hasta 2 años desde que los haces.{" "}
           {/* LIBRO DE RECLAMACIONES OCULTO: Las hojas de reclamación, 2 años como mínimo, porque la ley nos obliga a conservarlas. */}
           El enlace personal vence a los 90 días y puedes pedirnos que
-          lo anulemos antes. Tu navegador recuerda tu nombre, celular y el destino de envío que elegiste para tu
+          lo anulemos antes. Tu navegador recuerda tu nombre, celular y el destino y la referencia de envío para tu
           próximo pedido; puedes borrarlos
           limpiando los datos del sitio en tu navegador.
         </p>

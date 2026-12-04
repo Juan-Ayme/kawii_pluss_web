@@ -4,9 +4,9 @@ import { Falta } from "./Falta";
 import UBIGEO from "./ubigeo.json";
 
 // Cómo recibe el cliente su pedido: recojo en tienda o envío a cualquier parte del Perú.
-// Para el envío solo se pide el destino (departamento, provincia y distrito, para elegir); la dirección se
-// coordina por WhatsApp. El destino va SOLO en el mensaje: no se manda al backend. El navegador lo recuerda
-// para el próximo pedido.
+// Para el envío se pide el destino (departamento, provincia y distrito, para elegir) y, si quiere, una referencia
+// (agencia, un lugar cerca); la dirección exacta se coordina por WhatsApp. Todo va SOLO en el mensaje: no se manda
+// al backend. El navegador lo recuerda para el próximo pedido.
 //
 // ubigeo.json: 25 departamentos, 196 provincias y 1891 distritos (códigos INEI). Nombres de la lista de 2016
 // (github.com/ernestorivero/Ubigeo-Peru) más los 17 distritos creados después (github.com/jmcastagnetto/
@@ -25,8 +25,11 @@ export type Entrega = {
   departamento: string;
   provincia: string;
   distrito: string;
+  referencia: string;
 };
-export const ENTREGA_VACIA: Entrega = { modo: "", departamento: "", provincia: "", distrito: "" };
+export const ENTREGA_VACIA: Entrega = { modo: "", departamento: "", provincia: "", distrito: "", referencia: "" };
+
+const MAX_REFERENCIA = 120;
 
 const CLAVE = "kawii-entrega";
 
@@ -35,7 +38,8 @@ function validar(e: Entrega): Entrega {
   const departamento = ARBOL[e.departamento] ? e.departamento : "";
   const provincia = departamento && ARBOL[departamento][e.provincia] ? e.provincia : "";
   const distrito = provincia && ARBOL[departamento][provincia].includes(e.distrito) ? e.distrito : "";
-  return { modo: e.modo, departamento, provincia, distrito };
+  const referencia = e.referencia.trim().slice(0, MAX_REFERENCIA);
+  return { modo: e.modo, departamento, provincia, distrito, referencia };
 }
 
 export function leerEntrega(): Entrega {
@@ -49,6 +53,7 @@ export function leerEntrega(): Entrega {
         departamento: t(r.departamento),
         provincia: t(r.provincia),
         distrito: t(r.distrito),
+        referencia: t(r.referencia),
       });
     }
   } catch {}
@@ -65,7 +70,12 @@ export function guardarEntrega(e: Entrega) {
 export function lineasEntrega(e: Entrega): string[] {
   if (e.modo === "recojo") return ["Entrega: recojo en tienda"];
   if (e.modo !== "envio") return [];
-  return ["Entrega: envío", `Destino: ${[e.distrito, e.provincia, e.departamento].filter(Boolean).join(", ")}`];
+  const referencia = e.referencia.trim();
+  return [
+    "Entrega: envío",
+    `Destino: ${[e.distrito, e.provincia, e.departamento].filter(Boolean).join(", ")}`,
+    ...(referencia ? [`Referencia: ${referencia}`] : []),
+  ];
 }
 
 type CampoEntrega = "entrega" | "departamento" | "provincia" | "distrito";
@@ -179,6 +189,18 @@ export function CamposEntrega({ valor: e, onCambio, avisos, limpiar }: Props) {
           {lista("departamento", "Departamento", DEPARTAMENTOS, e.departamento, elegirDepartamento, "Elige…")}
           {lista("provincia", "Provincia", provincias, e.provincia, elegirProvincia, "Primero el departamento")}
           {lista("distrito", "Distrito", distritos, e.distrito, elegirDistrito, "Primero la provincia")}
+          <label className="block text-sm font-semibold">
+            Referencia <span className="font-normal text-k-ink/55">(opcional)</span>
+            <input
+              name="referencia"
+              maxLength={MAX_REFERENCIA}
+              autoComplete="off"
+              className="campo"
+              placeholder="Agencia o un lugar cerca"
+              value={e.referencia}
+              onChange={(ev) => onCambio({ ...e, referencia: ev.target.value })}
+            />
+          </label>
         </div>
       )}
     </fieldset>
